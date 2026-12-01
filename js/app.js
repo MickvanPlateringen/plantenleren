@@ -34,6 +34,7 @@ const allTab = document.getElementById('allTab');
 const hardTab = document.getElementById('hardTab');
 const mammals1Tab = document.getElementById('mammals1Tab');
 const mammals2Tab = document.getElementById('mammals2Tab');
+const mammals3Tab = document.getElementById('mammals3Tab');
 const activeSetName = document.getElementById('activeSetName');
 
 const esc = value => {
@@ -52,6 +53,7 @@ function answerMarkup(item) {
 
   return `<div class="name">${esc(item.name)}</div>
     <div class="latin">${esc(item.latin)}</div>
+    <div class="actions" id="ratingActions" style="display:none"><button class="btn wrong-button" onclick="rate(false)">✕ Nog oefenen</button><button class="btn good" onclick="rate(true)">✓ Wist ik</button></div>
     <div class="learning-notes">
       <section class="learning-section">
         <h3>Herkenningskenmerken</h3>
@@ -91,7 +93,7 @@ function renderCard() {
 
   const item = deck[cardIndex];
   photoIndex = 0;
-  game.innerHTML = `<div class="photo"><img id="animalImage" alt="Foto van een zoogdier"><div class="loader" id="loader"><div class="spinner"></div>Foto laden…</div></div><div class="photo-controls"><button class="photo-arrow" id="previousPhoto" type="button" aria-label="Vorige foto" onclick="changePhoto(-1)">‹</button><span id="photoCounter" aria-live="polite"></span><button class="photo-arrow" id="nextPhoto" type="button" aria-label="Volgende foto" onclick="changePhoto(1)">›</button></div><div class="credit"><span id="photoAttribution"></span><a id="photoSource" target="_blank" rel="noopener">Bron</a></div><div class="content"><div class="eyebrow">Kaart ${cardIndex + 1} van ${deck.length}</div><div class="question" id="question">Welk zoogdier is dit?</div><div class="answer" id="answer">${answerMarkup(item)}</div><div class="actions" id="revealActions"><button class="btn primary" onclick="reveal()">Toon antwoord</button></div><div class="actions" id="ratingActions" style="display:none"><button class="btn wrong-button" onclick="rate(false)">✕ Nog oefenen</button><button class="btn good" onclick="rate(true)">✓ Wist ik</button></div></div>`;
+  game.innerHTML = `<div class="photo"><img id="animalImage" alt="Foto van een zoogdier"><div class="loader" id="loader"><div class="spinner"></div>Foto laden…</div></div><div class="photo-controls"><button class="photo-arrow" id="previousPhoto" type="button" aria-label="Vorige foto" onclick="changePhoto(-1)">‹</button><span id="photoCounter" aria-live="polite"></span><button class="photo-arrow" id="nextPhoto" type="button" aria-label="Volgende foto" onclick="changePhoto(1)">›</button></div><div class="credit"><span id="photoAttribution"></span><a id="photoSource" target="_blank" rel="noopener">Bron</a></div><div class="content"><div class="eyebrow">Kaart ${cardIndex + 1} van ${deck.length}</div><div class="question" id="question">Welk zoogdier is dit?</div><div class="answer" id="answer">${answerMarkup(item)}</div><div class="actions" id="revealActions"><button class="btn primary" onclick="reveal()">Toon antwoord</button></div></div>`;
 
   const image = document.getElementById('animalImage');
   let swipeStart = null;
@@ -227,6 +229,7 @@ function setSpeciesSet(nextSetId) {
   species = nextSet.species;
   mammals1Tab.classList.toggle('active', nextSetId === 'zoogdieren-1');
   mammals2Tab.classList.toggle('active', nextSetId === 'zoogdieren-2');
+  mammals3Tab.classList.toggle('active', nextSetId === 'zoogdieren-3');
   activeSetName.textContent = nextSet.name;
   mode = 'all';
   allTab.classList.add('active');

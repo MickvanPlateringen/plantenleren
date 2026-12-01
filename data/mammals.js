@@ -270,7 +270,7 @@ export const zoogdieren1 = [
     viewing: 'Het hele jaar; meestal alleen via vangstonderzoek of restanten',
     ecosystemRole: 'Eet kleine spinnen, insectenlarven en andere ongewervelden',
     facts: [
-      'Het hart van zo'n kleine spitsmuis kan honderden keren per minuut slaan.',
+      'Het hart van een kleine spitsmuis kan honderden keren per minuut slaan.',
       'De soort beklimt ook heide, gras en lage takken.'
     ],
     story: 'Door zijn formaat wordt hij vaak pas ontdekt in prooiresten van roofvogels of uilen.',
@@ -396,16 +396,16 @@ export const zoogdieren2 = [
   {
     id: 'korenwolf',
     name: 'Korenwolf',
-    latin: 'Golden jackal',
-    size: '60-85 cm kop-romp; ongeveer 7-15 kg',
-    abundance: 'Slechts enkele vaste populaties in Nederland',
-    rarity: 'Zeldzaam en nieuw in Nederland',
-    viewing: 'Vooral in de schemering en in de nacht',
-    ecosystemRole: 'Alleseter en aaseter die ook knaagdieren, insecten en zaden gebruikt',
-    facts: ['Korenwolven zijn sociale dieren die goed kunnen communiceren met blaf en huilgeluiden.', 'De soort breidt zich vanuit Oost- en Zuidoost-Europa westwaarts uit.'],
-    story: 'In Nederland worden af en toe korenwolven waargenomen in natuurgebieden en landelijke gebieden.',
-    features: ['Middelgrote hondachtige; kleiner dan een wolf en groter dan een vos.', 'Korte poten, smalle bouw en een gouden tot grijzig bruine vacht.', 'Staart en oren worden vooral in beweging of bij alarm duidelijk.'],
-    photos: []
+    latin: 'Cricetus cricetus',
+    size: '20-30 cm kop-romp; ongeveer 200-500 g',
+    abundance: 'Een kleine, kwetsbare populatie in Zuid-Limburg',
+    rarity: 'Uiterst zeldzaam in Nederland en sterk bedreigd',
+    viewing: 'Vooral in de schemering en nacht; overdag vooral in de zomer',
+    ecosystemRole: 'Zaadeter en bodembewoner; vormt voedsel voor roofvogels en andere roofdieren',
+    facts: ['De korenwolf slaat voedsel op in zijn ondergrondse burcht.', 'Bij dreiging kan hij zijn wangzakken opblazen en zich groter tonen.'],
+    story: 'In Zuid-Limburg is de korenwolf met speciale fok- en uitzetprogramma’s voor uitsterven behoed.',
+    features: ['Grote hamster met roodbruine rug, zwarte buik en lichte vlekken.', 'Korte staart en stevige bouw.', 'Graafpoten en wangzakken zijn kenmerkend.'],
+    photos: [commonsPhoto('European hamster (Cricetus cricetus) Meidling.jpg', 'Charles J. Sharp', 'CC BY-SA 4.0')]
   },
   {
     id: 'veldmuis',
@@ -489,7 +489,7 @@ export const zoogdieren2 = [
     facts: ['Een mol heeft brede, naar buiten gerichte graafpoten.', 'Molshopen zijn uitgeworpen grond, geen nesthokjes.'],
     story: 'De mol leeft vrijwel volledig onder de grond, maar laat zijn aanwezigheid overal zien.',
     features: ['Gedrongen lichaam met fluwelige, donkergrijze vacht.', 'Puntige snuit en kleine ogen die door de vacht verdwijnen.', 'Korte, vrijwel zichtloze staart.'],
-    photos: []
+    photos: [commonsPhoto('Talpa europaea MHNT.jpg', 'Didier Descouens', 'CC BY-SA 4.0')]
   },
   {
     id: 'haas',
@@ -503,7 +503,7 @@ export const zoogdieren2 = [
     facts: ['Jonge hazen worden al buiten geboren en hebben direct een vacht.', 'Hazen kunnen sprinten tot meer dan 60 km/u.'],
     story: 'Het boksen van hazen in het voorjaar is vooral een uitdrukking van socialiteit en territoriumgedrag.',
     features: ['Lang, scherp gezicht met lange oren.', 'Lange sterke achterpoten en korte staart.', 'Bruingrijze rug en vaak witte onderzijde.'],
-    photos: []
+    photos: [commonsPhoto('European hare (Lepus europaeus) Marken 2.jpg', 'Charles J. Sharp', 'CC BY-SA 4.0')]
   },
   {
     id: 'konijn',
@@ -516,7 +516,7 @@ export const zoogdieren2 = [
     ecosystemRole: 'Grazer die korte vegetatie creëert en holen maakt die ook andere soorten gebruiken',
     facts: ['Konijnen leven in uitgebreide burenstelsels.', 'De soort produceert twee soorten uitwerpselen, waarvan er één opnieuw wordt gegeten.'],
     story: 'Het Europese konijn wordt al duizenden jaren door mensen gehouden en meegenomen.',
-    photos: [],
+    photos: [commonsPhoto('Oryctolagus cuniculus Tasmania 2.jpg', 'JJ Harrison', 'CC BY-SA 3.0')],
     features: ['Kortere oren dan een haas; kleine ronde staart met witte onderzijde.', 'Meestal gedrongen en lager op de poten dan een haas.', 'Duinpopulaties zijn vaak bruingrijs.']
   },
   {
@@ -531,7 +531,7 @@ export const zoogdieren2 = [
     facts: ['Eekhoorns bouwen dikke blaren of nestballen in bomen.', 'De lange staart helpt bij balans en isolatie.'],
     story: 'Door bomen met noten of zaden over te houden helpt de eekhoorn de bosverjonging.',
     features: ['Rode tot donkergrijze vacht met grote, pluimige staart.', 'Ophogen oorpluimen in de winter.', 'Witte buik en lange poten.'],
-    photos: []
+    photos: [commonsPhoto('Squirrel posing.jpg', 'Peter Trimming', 'CC BY 2.0')]
   },
   {
     id: 'gewone-grootoorvleermuis',
@@ -629,7 +629,7 @@ export const zoogdieren2 = [
     facts: ['Dassen leven in complexere nesten in extensieve burchten.', 'Een das kent vaste looproutes en markeert met geur.'],
     story: 'Dasburchten kunnen meerdere generaties lang gebruikt worden.',
     features: ['Gedrongen lichaam met korte poten.', 'Wit gezicht met twee brede zwarte strepen.', 'Zilvergrijze rug en zwarte buik en poten.'],
-    photos: []
+    photos: [commonsPhoto('European badger (Meles meles taxus) Drenthe 2.jpg', 'Charles J. Sharp', 'CC BY-SA 4.0')]
   },
   {
     id: 'wasbeer',
@@ -685,7 +685,7 @@ export const zoogdieren2 = [
     facts: ['In de winter kan de rug bijna geheel wit worden, met een zwarte staartpunt.', 'De soort gebruikt gaten en looproutes van kleine knaagdieren.'],
     story: 'Het witte winterbont was vroeger al eeuwenlang een statusmateriaal in Europa.',
     features: ['Zeer slank, lang lichaam met korte poten.', 'Bruin rugvacht en lichte buik in zomer.', 'Zwarte staartpunt blijft ook in de winter zichtbaar.'],
-    photos: []
+    photos: [commonsPhoto('035 Stoat in winter coat in Parc naturel régional Jura vaudois Photo by Giles Laurent.jpg', 'Giles Laurent', 'CC BY-SA 4.0')]
   },
   {
     id: 'boommarter',
@@ -727,7 +727,7 @@ export const zoogdieren2 = [
     facts: ['De wezel is het kleinste roofdier van Nederland.', 'Ze kunnen bewegen in gangen die veel groter lijken dan hun eigen postuur.'],
     story: 'Hun kleine formaat maakt ze uitermate geschikt om muizen en woelmuizen in hun tunnels te volgen.',
     features: ['Klein, zeer lang en dun met korte poten.', 'Bruine rug en witte of lichtgele buik.', 'Staart vrijwel zonder duidelijke zwarte punt.'],
-    photos: []
+    photos: [commonsPhoto('Mustela nivalis MHNT.ZOO.2010.11.236.19.jpg', 'Roger Culos', 'CC BY-SA 4.0')]
   },
   {
     id: 'bunzing',
@@ -745,7 +745,151 @@ export const zoogdieren2 = [
   }
 ];
 
+export const zoogdieren3 = [
+  {
+    id: 'otter',
+    name: 'Otter',
+    latin: 'Lutra lutra',
+    size: '55-95 cm kop-romp; ongeveer 5-12 kg',
+    abundance: 'Verspreid langs water in Nederland, met een zwaartepunt in het noorden',
+    rarity: 'Zeldzaam, maar de populatie herstelt geleidelijk',
+    viewing: 'Vooral in de schemering en nacht; zoek liever naar sporen langs oevers',
+    ecosystemRole: 'Viseter en toppredator in zoetwaterecosystemen',
+    facts: ['Otters hebben zwemvliezen en kunnen hun neusgaten onder water sluiten.', 'Ze leggen vaak vaste routes langs oevers af en markeren die met geursporen.'],
+    story: 'Na lokaal uitsterven werd de otter vanaf 2002 opnieuw uitgezet in Nederland.',
+    features: ['Gestroomlijnd lichaam met korte poten en een lange, dikke staart.', 'Bruine vacht met een lichtere keel en kin.', 'Voeten met zwemvliezen en duidelijke snorharen.'],
+    photos: [commonsPhoto('European otter 02.jpg', 'Alexander Leisser', 'CC BY-SA 4.0')]
+  },
+  {
+    id: 'bever',
+    name: 'Bever',
+    latin: 'Castor fiber',
+    size: '80-100 cm kop-romp; ongeveer 18-30 kg',
+    abundance: 'Lokaal algemeen bij rivieren, plassen en moerassen',
+    rarity: 'Plaatselijk algemeen; nog niet overal gevestigd',
+    viewing: 'Vooral rond zonsondergang en in de nacht',
+    ecosystemRole: 'Ecosysteemingenieur: maakt met dammen en knaagwerk nieuwe natte leefgebieden',
+    facts: ['De bever heeft oranje snijtanden die blijven doorgroeien.', 'De platte staart wordt gebruikt als roer en om alarm te slaan.'],
+    story: 'Na uitroeiing in Nederland werd de bever vanaf 1988 opnieuw uitgezet.',
+    features: ['Groot knaagdier met een brede, geschubde staart.', 'Dichte bruine waterafstotende vacht.', 'Knaagsporen en afgeknaagde takken verraden vaak zijn aanwezigheid.'],
+    photos: [commonsPhoto('Річковий бобер (Castor fiber).jpg', 'Ryzhkov Sergey', 'CC BY-SA 4.0')]
+  },
+  {
+    id: 'beverrat',
+    name: 'Beverrat',
+    latin: 'Myocastor coypus',
+    size: '40-65 cm kop-romp; ongeveer 4-9 kg',
+    abundance: 'Sporadisch in Nederland, vooral dicht bij de grens',
+    rarity: 'Zeldzaam; wordt actief bestreden als invasieve exoot',
+    viewing: 'Overdag en in de schemering langs rustige oevers',
+    ecosystemRole: 'Planteneter die oevers kan aantasten door te graven en te foerageren',
+    facts: ['De grote oranje snijtanden zijn goed zichtbaar.', 'Beverratten hebben aan de achterpoten zwemvliezen, maar niet aan de voorpoten.'],
+    story: 'De soort werd voor de bontproductie ingevoerd; ontsnapte dieren vestigden zich in het wild.',
+    features: ['Groot, stevig knaagdier met lange ronde staart.', 'Gele tot oranje snijtanden en witte snorharen.', 'Kleine oren en dichte bruine vacht.'],
+    photos: [commonsPhoto('Ragondin (Myocastor coypus) (39).jpg', 'Gzen92', 'CC BY-SA 4.0')]
+  },
+  {
+    id: 'bruinvis',
+    name: 'Bruinvis',
+    latin: 'Phocoena phocoena',
+    size: '1,4-1,9 m lang; ongeveer 45-70 kg',
+    abundance: 'Regelmatig in de Noordzee en langs de Nederlandse kust',
+    rarity: 'Niet zeldzaam in de Noordzee, maar lastig te tellen',
+    viewing: 'Het hele jaar; vaak vanaf de kust of een veerboot bij rustig weer',
+    ecosystemRole: 'Roofdier dat kleine vissen en inktvissen eet',
+    facts: ['Bruinvissen zijn dolfijnachtigen, maar kleiner en hebben geen lange snuit.', 'Ze komen vaak kort en zonder hoge sprong boven water.'],
+    story: 'De bruinvis is de kleinste walvisachtige die regelmatig in de Noordzee voorkomt.',
+    features: ['Kleine, gedrongen walvisachtige met een stompe snuit.', 'Donkergrijze rug en lichtere flanken en buik.', 'Lage driehoekige rugvin.'],
+    photos: [commonsPhoto('Marsvin (Phocoena phocoena).jpg', 'Malene Thyssen', 'CC BY-SA 3.0')]
+  },
+  {
+    id: 'grijze-zeehond',
+    name: 'Grijze zeehond',
+    latin: 'Halichoerus grypus',
+    size: '1,6-2,3 m lang; ongeveer 100-300 kg',
+    abundance: 'Duizenden dieren in de Waddenzee en de Zeeuwse Delta',
+    rarity: 'Algemeen in kustgebieden',
+    viewing: 'Het hele jaar op zandbanken; jongen worden vooral in de winter geboren',
+    ecosystemRole: 'Toppredator die vis eet en voedingsstoffen tussen zee en zandbanken verplaatst',
+    facts: ['Mannetjes zijn groter dan vrouwtjes en hebben een langere, rechte snuit.', 'Pups worden met een witte vacht geboren.'],
+    story: 'De grijze zeehond keerde na sterke achteruitgang terug naar Nederlandse kustgebieden.',
+    features: ['Groot en robuust lichaam met een lange snuit.', 'Vacht grijs met donkere vlekken; tekening verschilt per dier.', 'Voorvinnen klein en achtervinnen naar achter gericht.'],
+    photos: [commonsPhoto('Focas grises (Halichoerus grypus), playa de Horsey, Norfolk, Inglaterra, 2022-11-20, DD 11.jpg', 'Diego Delso', 'CC BY-SA 4.0')]
+  },
+  {
+    id: 'dwergvinvis',
+    name: 'Dwergvinvis',
+    latin: 'Balaenoptera acutorostrata',
+    size: '7-10 m lang; ongeveer 5-10 ton',
+    abundance: 'Trekker door de Noordzee; aantallen verschillen per seizoen',
+    rarity: 'Zeldzaam maar geregeld op zee waargenomen',
+    viewing: 'Vooral in de zomermaanden op open zee',
+    ecosystemRole: 'Baleinwalvis die kleine vissen en krill uit het water filtert',
+    facts: ['De dwergvinvis is de kleinste soort uit de familie van de vinvissen.', 'De brede witte band op de borstvin is een handig herkenningskenmerk.'],
+    story: 'Ondanks de naam is de dwergvinvis een enorm dier dat lange afstanden aflegt.',
+    features: ['Slanke, gestroomlijnde walvis met een spitse kop.', 'Donkere rug en lichte buik.', 'Kleine rugvin ver naar achteren en vaak een witte band op de borstvin.'],
+    photos: [commonsPhoto('Balaenoptera acutorostrata Saint-Laurent 02.jpg', 'Cephas', 'CC BY-SA 3.0')]
+  },
+  {
+    id: 'bultrug',
+    name: 'Bultrug',
+    latin: 'Megaptera novaeangliae',
+    size: '12-17 m lang; ongeveer 25-35 ton',
+    abundance: 'Trekt door oceanen; soms waargenomen in de Noordzee',
+    rarity: 'Zeldzame bezoeker van Nederlandse wateren',
+    viewing: 'Vooral tijdens migraties op open zee; in Nederland slechts af en toe',
+    ecosystemRole: 'Filtert krill en kleine vissen en verplaatst voedingsstoffen over grote afstanden',
+    facts: ['Bultruggen zingen lange, veranderende liederen.', 'De borstvinnen zijn uitzonderlijk lang en kunnen tot een derde van de lichaamslengte zijn.'],
+    story: 'Na bescherming tegen de commerciële walvisjacht zijn veel bultrugpopulaties hersteld.',
+    features: ['Grote walvis met een knobbelige kop en lange borstvinnen.', 'Duidelijke bulten op de kop en voorrand van de vinnen.', 'Rugvin op een lage bult, gevolgd door een brede staartvin.'],
+    photos: [commonsPhoto('Humpback whale (Megaptera novaeangliae) calf Moorea 2.jpg', 'Charles J. Sharp', 'CC BY-SA 4.0')]
+  },
+  {
+    id: 'gewone-zeehond',
+    name: 'Gewone zeehond',
+    latin: 'Phoca vitulina',
+    size: '1,2-1,9 m lang; ongeveer 50-170 kg',
+    abundance: 'Duizenden dieren in de Waddenzee en de Zeeuwse Delta',
+    rarity: 'Algemeen op Nederlandse zandbanken',
+    viewing: 'Bij laag water rustend op zandbanken; jongen worden vooral in de zomer geboren',
+    ecosystemRole: 'Roofdier dat vis, kreeftachtigen en inktvissen eet',
+    facts: ['Pups kunnen al kort na de geboorte zwemmen.', 'De V-vormige neusgaten helpen hem onderscheiden van de grijze zeehond.'],
+    story: 'Bescherming van rustplaatsen en waterkwaliteit hielp de populatie na eerdere sterke achteruitgang herstellen.',
+    features: ['Ronde kop met korte snuit en V-vormige neusgaten.', 'Grijze of bruine vacht met donkere vlekken.', 'Kleiner en ronder van kop dan de grijze zeehond.'],
+    photos: [commonsPhoto('Common seal (Phoca vitulina) 2.jpg', 'Charles J. Sharp', 'CC BY-SA 4.0')]
+  },
+  {
+    id: 'witsnuitdolfijn',
+    name: 'Witsnuitdolfijn',
+    latin: 'Lagenorhynchus albirostris',
+    size: '2,5-3 m lang; ongeveer 180-350 kg',
+    abundance: 'Leeft vooral in de noordelijke Noordzee; soms dichter bij de kust',
+    rarity: 'Zeldzaam langs de Nederlandse kust',
+    viewing: 'Op open zee, soms te zien vanaf een boot',
+    ecosystemRole: 'Roofdier dat vis, inktvissen en kreeftachtigen eet',
+    facts: ['De lichte snuit en lichte vlekken op de flanken zijn herkenbaar.', 'Witsnuitdolfijnen zwemmen soms in groepen en spelen in de boeggolf.'],
+    story: 'Deze koudwatersoort kan bij voedselrijke perioden zuidelijker verschijnen dan gewoonlijk.',
+    features: ['Stevige dolfijn met korte, lichte snuit.', 'Donkere rug met opvallende lichte flanken.', 'Hoge, gebogen rugvin.'],
+    photos: [commonsPhoto('White-beaked dolphin (Lagenorhynchus albirostris) bow-riding Eyjafjordur.jpg', 'Charles J. Sharp', 'CC BY-SA 4.0')]
+  },
+  {
+    id: 'tuimelaar',
+    name: 'Tuimelaar',
+    latin: 'Tursiops truncatus',
+    size: '2,5-3,8 m lang; ongeveer 150-650 kg',
+    abundance: 'Kleine kustgroepen in de Noordzee; af en toe in Nederlandse wateren',
+    rarity: 'Zeldzaam langs de Nederlandse kust',
+    viewing: 'Op open zee of vanaf de kust bij uitzonderlijke waarnemingen',
+    ecosystemRole: 'Sociaal roofdier dat vis en inktvis eet',
+    facts: ['Tuimelaars gebruiken fluitjes en klikgeluiden om te communiceren en echoloceren.', 'De soort kan zowel in kustwateren als op open zee leven.'],
+    story: 'Een tuimelaar kan zijn hele leven in een vaste groep blijven of tussen groepen verplaatsen.',
+    features: ['Stevige dolfijn met een duidelijke, korte snuit.', 'Grijze rug met lichtere buik.', 'Gebogen rugvin in het midden van de rug.'],
+    photos: [commonsPhoto('010 Atlantic bottlenose dolphin jumping at Pelican point Photo by Giles Laurent.jpg', 'Giles Laurent', 'CC BY-SA 4.0')]
+  }
+];
+
 export const mammalSets = [
   { id: 'zoogdieren-1', name: 'Zoogdieren 1', species: zoogdieren1 },
-  { id: 'zoogdieren-2', name: 'Zoogdieren 2', species: zoogdieren2 }
+  { id: 'zoogdieren-2', name: 'Zoogdieren 2', species: zoogdieren2 },
+  { id: 'zoogdieren-3', name: 'Zoogdieren 3', species: zoogdieren3 }
 ];

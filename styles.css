@@ -90,8 +90,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .metric:first-of-type { border-top: 0; }
 .metric span { color: var(--muted); }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-.set-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px; }
-.set-tab { padding: 9px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
+.set-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 9px; }
+.set-tab { padding: 9px 5px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: #fff; font-size: 10px; font-weight: 800; cursor: pointer; }
 .set-tab.active { border-color: #91a68c; color: var(--forest); background: #edf4e8; }
 .tab { padding: 9px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: white; font-size: 12px; font-weight: 750; cursor: pointer; }
 .tab.active { border-color: var(--forest); color: white; background: var(--forest); }
