@@ -1,0 +1,114 @@
+[1mdiff --git a/README.md b/README.md[m
+[1mindex adb375a..c578171 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -19,13 +19,19 @@[m [mOpen daarna `http://localhost:8000`. Een HTTP-server voorkomt problemen met het[m
+ - `js/app.js`: spel, kaarten en fotoviewer[m
+ - `js/progress.js`: lokale leerstatus[m
+ - `js/supabase.js`: account- en synchronisatiecode[m
+[31m-- `data/mammals.js`: zoogdiersoorten verdeeld in sets, inclusief natuurinformatie en foto's[m
+[32m+[m[32m- `data/mammals.js`, `data/herpetofauna.js`, `data/fish.js` en `data/mushrooms.js`: soorten per diergroep, inclusief natuurinformatie en foto's[m
+ [m
+[31m-## v0.4[m
+[32m+[m[32m## v0.5[m
+ [m
+ Na het onthullen van een kaart toont de app per soort herkenningskenmerken en natuurinformatie zoals grootte, voorkomen, zeldzaamheid, zichtmoment, rol in het ecosysteem en bijzondere verhalen.[m
+ [m
+[31m-De setkiezer onderscheidt Zoogdieren 1 (15 soorten), Zoogdieren 2 (25 soorten) en Zoogdieren 3 (10 soorten). De gewone moeilijkheidsstand blijft binnen de geselecteerde set.[m
+[32m+[m[32mDe setkiezer bevat Zoogdieren 1 (15 soorten), Zoogdieren 2 (25 soorten), Zoogdieren 3 & vissen 1 (18 soorten), Reptielen & amfibieën 1 (17 soorten) en Paddenstoelen 1 (13 soorten). De gecombineerde zoogdieren- en vissenset behoudt de bestaande Zoogdieren 3-set-ID; leerresultaten blijven daardoor gekoppeld aan dezelfde soorten. De herpetofauna-set bevat zowel reptielen als amfibieën. De gewone moeilijkheidsstand blijft binnen de geselecteerde set.[m
+[32m+[m
+[32m+[m[32mPer soort kiest de fotoviewer willekeurig 2 tot en met 5 foto's. Waar Wikimedia Commons dit vermeldt, probeert de selectie variatie in geslacht, leeftijd en aanzicht mee te nemen en toont zij die kenmerken bij de foto. Als er lokaal minder dan twee foto's zijn, vult de app de fotopool aan via Wikimedia Commons en toont de bron en licentie. Hiervoor is een internetverbinding nodig; de nieuwe sets gebruiken Wikimedia Commons voor hun foto's.[m
+[32m+[m
+[32m+[m[32mPaddenstoelenkaarten tonen ook kenmerkende herkenningspunten, historie/naamgeving, eetbaarheid/giftigheid, groeiplaats, seizoen, sporenprint en mogelijke verwisselingen. Deze informatie is uitsluitend bedoeld voor educatie en herkenning, nooit als advies om wilde paddenstoelen te eten. Determinatie op basis van een foto is onveilig.[m
+[32m+[m
+[32m+[m[32mAls Commons via de wetenschappelijke naam of soortcategorie minder dan twee foto's vindt, probeert de fotoviewer ook alternatieve wetenschappelijke namen en de Nederlandse soortnaam. Als er daarna nog steeds minder dan twee bruikbare foto's zijn, meldt de app dat expliciet in plaats van foto's van een andere soort te tonen.[m
+ [m
+ Lokale voortgang blijft bewaard onder de bestaande sleutel `soortenleren-v03-progress`.[m
+ [m
+[1mdiff --git a/data/fish.js b/data/fish.js[m
+[1mnew file mode 100644[m
+[1mindex 0000000..adbdd48[m
+[1m--- /dev/null[m
+[1m+++ b/data/fish.js[m
+[36m@@ -0,0 +1,174 @@[m
+[32m+[m[32mexport const fishSet = {[m
+[32m+[m[32m  id: 'vissen-1',[m
+[32m+[m[32m  name: 'Vissen 1',[m
+[32m+[m[32m  species: [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      id: 'karper',[m
+[32m+[m[32m      name: 'Karper',[m
+[32m+[m[32m      latin: 'Cyprinus carpio',[m
+[32m+[m[32m      size: 'Vaak 30-60 cm; grote exemplaren kunnen veel groter worden',[m
+[32m+[m[32m      abundance: 'Algemeen in vijvers, meren en langzaam stromende wateren',[m
+[32m+[m[32m      rarity: 'Algemeen; veel populaties zijn uitgezet of worden beheerd',[m
+[32m+[m[32m      viewing: 'In de warmere maanden, vaak vlak onder het wateroppervlak',[m
+[32m+[m[32m      ecosystemRole: 'Alleseter die bodemdieren en plantenmateriaal zoekt en de bodem kan omwoelen',[m
+[32m+[m[32m      facts: [[m
+[32m+[m[32m        'Karper heeft twee paar baarddraden bij de mondhoeken.',[m
+[32m+[m[32m        'Schubbenpatronen verschillen: spiegelkarpers hebben slechts enkele grote schubben.'[m
+[32m+[m[32m      ],[m
+[32m+[m[32m      story: 'De karper werd al eeuwenlang gekweekt als voedselvis en is daardoor over een groot gebied verspreid.',[m
+[32m+[m[32m      features: [[m
+[32m+[m[32m        'Hoge, stevige lichaamsvorm met grote schubben.',[m
+[32m+[m[32m        'Lange rugvin en een uitstulpbare bek met baarddraden.',[m
+[32m+[m[32m        'Kleur varieert van bronsgroen tot goudbruin.'[m
+[32m+[m[32m      ],[m
+[32m+[m[32m      photos: [][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      id: 'blankvoorn',[m
+[32m+[m[32m      name: 'Blankvoorn',[m
+[32m+[m[32m      latin: 'Rutilus rutilus',[m
+[32m+[m[32m      size: 'Meestal 15-30 cm lang',[m
+[32m+[m[32m      abundance: 'Een van de algemeenste vissen in Nederlandse meren, sloten en kanalen',[m
+[32m+[m[32m      rarity: 'Algemeen',[m
+[32m+[m[32m      viewing: 'Het hele jaar in scholen; vaak zichtbaar in helder, ondiep water',[m
+[32m+[m[32m      ecosystemRole: 'Eet kleine waterdieren en plantenmateriaal en is belangrijk voedsel voor roofvissen en vogels',[m
+[32m+[m[32m      facts: [[m
+[32m+[m[32m        'De iris is vaak roodachtig en de schubben hebben donkere randjes.',[m
+[32m+[m[32m        'Blankvoorns zwemmen vaak in scholen en kunnen zich aan uiteenlopende wateren aanpassen.'[m
+[32m+[m[32m      ],[m
+[32m+[m[32m      story: 'De blankvoorn is een belangrijke prooivis voor snoek, snoekbaars en aalscholver.',[m
+[32m+[m[32m      features: [[m
+[32m+[m[32m        'Zilverachtige flanken en een vrij hoge lichaamsvorm.',[m
+[32m+[m[32m        'Roodachtige iris en vaak oranjerode borst- en buikvinnen.',[m
+[32m+[m[32m        'De bek staat aan de voorkant en wijst niet duidelijk omhoog.'[m
+[32m+[m[32m      ],[m
+[32m+[m[32m      photos: [][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      id: 'brasem',[m
+[32m+[m[32m      name: 'Brasem',[m
+[32m+[m[32m      latin: 'Abramis brama',[m
+[32m+[m[32m      size: 'Vaak 30-60 cm; grote dieren kunnen rond 75 cm bereiken',[m
+[32m+[m[32m      abundance: 'Algemeen in meren, brede sloten en langzaam stromende rivieren',[m
+[32m+[m[32m      rarity: 'Algemeen',[m
+[32m+[m[32m      viewing: 'Vooral in scholen boven zachte, voedselrijke bodems',[m
+[32m+[m[32m      ecosystemRole: 'Zoekt bodemdieren en kleine ongewervelden en verplaatst voedingsstoffen in het water',[m
+[32m+[m[32m      facts: [[m
+[32m+[m[32m        'Jonge brasems zijn slanker; oudere dieren worden hoog en zijdelings afgeplat.',[m
+[32m+[m[32m        'De uitstulpbare bek kan naar beneden wijzen om voedsel uit de bodem te halen.'[m
+[32m+[m[32m      ],[m
+[32m+[m[32m      story: 'In voedselrijke wateren kunnen grote scholen brasem het plankton en de waterhelderheid beïnvloeden.',[m
+[32m+[m[32m      features: [[m
+[32m+[m[32m        'Hoog, sterk zijdelings afgeplat lichaam.',[m
+[32m+[m[32m        'Kleine, naar beneden gerichte uitstulpbare bek.',[m
+[32m+[m[32m        'Grijze vinnen; jonge dieren zijn zilveriger dan volwassen exemplaren.'[m
+[32m+[m[32m      ],[m
+[32m+[m[32m      photos: [][m
+[32m+[m[32m    },[m
+[32m+[m[32m    {[m
+[32m+[m[32m      id: 'zeelt',[m
+[32m+[m[32m      name: 'Zeelt',[m
+[32m+[m[32m      latin: 'Tinca tinca',[m
+[32m+[m[32m      size: 'Meestal 20-50 cm lang',[m
+[32m+[m[32m      abundance: 'Plaatselijk algemeen in plantenrijke sloten, vijvers en meren',[m
+[32m+[m[32m      rarity: 'Algemeen, maar door de schuwe leefwijze niet altijd makkelijk te zien',[m
+[32m+[m[32m      viewing: 'Vooral in de schemering en op warme dagen tussen waterplanten',[m
+[32m+[m[32m      ecosystemRole: 'Eet bodemdieren en kleine ongewervelden en gebruikt waterplanten als schuilplaats',[m
+[32m+[m[32m      facts: [[m
+[32m+[m[32m        'De zeelt heeft kleine, diep in de huid liggende schubben en voelt daardoor glad aan.',[m
+[32m+[m[32m        'Bij elke mondhoek zit een korte baarddraad.'[m
+[32m+[m[32m      ],[m
+[32m+[m[32m      story: 'De zeelt verdraagt zuurstofarm water beter dan veel andere vissen, ma
