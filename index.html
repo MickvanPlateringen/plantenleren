@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#173c2b">
-  <title>Soortenleren v0.4</title>
+  <title>Soortenleren v0.5</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,10 +13,10 @@
       <div class="brand">
         <div class="logo">♧</div>
         <span class="brand-name">Soortenleren</span>
-        <span class="version">v0.4</span>
+        <span class="version">v0.5</span>
       </div>
       <div class="header-actions">
-        <div class="pill optional">🐾 <b id="activeSetName">Zoogdieren 1</b></div>
+        <div class="pill optional">🔎 <b id="activeSetName">Zoogdieren 1</b></div>
         <div class="pill">🔥 <b id="streak">0</b></div>
         <button class="icon-button" onclick="openAccount()">👤</button>
       </div>
@@ -27,10 +27,12 @@
       <aside class="side">
         <section class="panel">
           <h2>Oefenstand</h2>
-          <div class="set-picker" aria-label="Dierset">
-            <button class="set-tab active" id="mammals1Tab" onclick="setSpeciesSet('zoogdieren-1')">Zoogdieren 1</button>
-            <button class="set-tab" id="mammals2Tab" onclick="setSpeciesSet('zoogdieren-2')">Zoogdieren 2</button>
-            <button class="set-tab" id="mammals3Tab" onclick="setSpeciesSet('zoogdieren-3')">Zoogdieren 3</button>
+          <div class="set-picker" role="group" aria-label="Soortenset">
+            <button class="set-tab active" data-set-id="zoogdieren-1" aria-pressed="true" onclick="setSpeciesSet('zoogdieren-1')">Zoogdieren 1</button>
+            <button class="set-tab" data-set-id="zoogdieren-2" aria-pressed="false" onclick="setSpeciesSet('zoogdieren-2')">Zoogdieren 2</button>
+            <button class="set-tab" data-set-id="zoogdieren-3" aria-pressed="false" onclick="setSpeciesSet('zoogdieren-3')">Zoogdieren 3 &amp; vissen 1</button>
+            <button class="set-tab" data-set-id="reptielen-amfibieen-1" aria-pressed="false" onclick="setSpeciesSet('reptielen-amfibieen-1')">Reptielen &amp; amfibieën 1</button>
+            <button class="set-tab" data-set-id="paddenstoelen-1" aria-pressed="false" onclick="setSpeciesSet('paddenstoelen-1')">Paddenstoelen 1</button>
           </div>
           <div class="tabs">
             <button class="tab active" id="allTab" onclick="setMode('all')">Alle soorten</button>
@@ -39,7 +41,7 @@
         </section>
         <section class="panel">
           <h2>Deze ronde</h2>
-          <div class="metric"><span>Gezien</span><b id="seen">0 / 15</b></div>
+          <div class="metric"><span>Gezien</span><b id="seen">0 / 0</b></div>
           <div class="metric"><span>Goed</span><b id="correct">0</b></div>
           <div class="metric"><span>Nog oefenen</span><b id="incorrect">0</b></div>
           <div class="metric"><span>Beste reeks</span><b id="best">0</b></div>
