@@ -3,6 +3,7 @@ import { herpetofaunaSet } from '../data/herpetofauna.js';
 import { fishSet } from '../data/fish.js';
 import { mushroomSet } from '../data/mushrooms.js';
 import { treeSet } from '../data/trees.js';
+import { additionalTreeSets } from '../data/trees-extra.js';
 import { difficulty, learning, saveProgress } from './progress.js';
 import {
   backdropClose,
@@ -22,11 +23,12 @@ const mammals3WithFish = {
   name: 'Zoogdieren 3 & vissen 1',
   species: [...mammalSets[2].species, ...fishSet.species]
 };
-const speciesSets = [...mammalSets.slice(0, 2), mammals3WithFish, herpetofaunaSet, mushroomSet, treeSet];
+const treeSets = [treeSet, ...additionalTreeSets];
+const speciesSets = [...mammalSets.slice(0, 2), mammals3WithFish, herpetofaunaSet, mushroomSet, ...treeSets];
 const practiceCategories = {
   mammals: { name: 'Zoogdieren', species: mammalSets.flatMap(set => set.species) },
   mushrooms: { name: 'Paddenstoelen', species: mushroomSet.species },
-  trees: { name: 'Bomen', species: treeSet.species },
+  trees: { name: 'Bomen', species: treeSets.flatMap(set => set.species) },
   other: { name: 'Overig', species: [...herpetofaunaSet.species, ...fishSet.species] }
 };
 const familyByGenus = {
@@ -320,6 +322,18 @@ function answerMarkup(item) {
     ['Sporenprint', item.sporePrint],
     ['Mogelijke verwisselingen', item.lookalikes]
   ].map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('') : '';
+  const treeFields = item.treeDetails ? [
+    ['Hoogte', item.treeDetails.height],
+    ['Breedte', item.treeDetails.width],
+    ['Schors', item.treeDetails.bark],
+    ['Bloeitijd', item.treeDetails.flowering],
+    ['Verspreiding', item.treeDetails.distribution],
+    ['Lijkt op', item.treeDetails.lookalikes],
+    ['Eetbaarheid en bereiding', item.treeDetails.edibility],
+    ['Historische betekenis', item.treeDetails.history],
+    ['Zo identificeer je de boom', item.treeDetails.identification],
+    ['Mogelijke leeftijd', item.treeDetails.lifespan]
+  ].map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('') : '';
   const safetyNotice = item.edibility
     ? '<p class="safety-notice">Alleen bedoeld om soorten te leren herkennen. Eet nooit een wilde paddenstoel op basis van deze kaart of een foto; laat determinatie door een deskundige controleren.</p>'
     : '';
@@ -329,21 +343,21 @@ function answerMarkup(item) {
     <div class="actions" id="ratingActions" style="display:none"><button class="btn wrong-button" onclick="rate(false)">✕ Nog oefenen</button><button class="btn good" onclick="rate(true)">✓ Wist ik</button></div>
     <div class="learning-notes">
       <section class="learning-section">
-        <h3>Herkenningskenmerken</h3>
+        <h3>${item.isTree ? 'Herkenning en determinatie' : 'Herkenningskenmerken'}</h3>
         <ul>${features}</ul>
       </section>
       <section class="learning-section facts-section">
         <h3>Natuurinformatie</h3>
         ${safetyNotice}
         <dl class="species-facts">
-          <div><dt>Grootte</dt><dd>${esc(item.size)}</dd></div>
-          <div><dt>Hoeveel komen ze voor</dt><dd>${esc(item.abundance)}</dd></div>
+          ${item.treeDetails ? treeFields : `<div><dt>Grootte</dt><dd>${esc(item.size)}</dd></div>
+          <div><dt>Hoeveel komen ze voor</dt><dd>${esc(item.abundance)}</dd></div>`}
           <div><dt>Zeldzaamheid</dt><dd>${esc(item.rarity)}</dd></div>
           <div><dt>Wanneer zie je ze</dt><dd>${esc(item.viewing)}</dd></div>
-          <div><dt>Rol in het ecosysteem</dt><dd>${esc(item.ecosystemRole)}</dd></div>
+          ${item.isTree ? '' : `<div><dt>Rol in het ecosysteem</dt><dd>${esc(item.ecosystemRole)}</dd></div>`}
           ${facts ? `<div><dt>Interessante feiten</dt><dd><ul>${facts}</ul></dd></div>` : ''}
           ${mushroomFields}
-          <div><dt>Bijzonder verhaal</dt><dd>${esc(item.story)}</dd></div>
+          ${item.isTree ? '' : `<div><dt>Bijzonder verhaal</dt><dd>${esc(item.story)}</dd></div>`}
         </dl>
       </section>
     </div>`;
