@@ -2,6 +2,7 @@ import { mammalSets } from '../data/mammals.js';
 import { herpetofaunaSet } from '../data/herpetofauna.js';
 import { fishSet } from '../data/fish.js';
 import { mushroomSet } from '../data/mushrooms.js';
+import { treeSet } from '../data/trees.js';
 import { difficulty, learning, saveProgress } from './progress.js';
 import {
   backdropClose,
@@ -21,10 +22,11 @@ const mammals3WithFish = {
   name: 'Zoogdieren 3 & vissen 1',
   species: [...mammalSets[2].species, ...fishSet.species]
 };
-const speciesSets = [...mammalSets.slice(0, 2), mammals3WithFish, herpetofaunaSet, mushroomSet];
+const speciesSets = [...mammalSets.slice(0, 2), mammals3WithFish, herpetofaunaSet, mushroomSet, treeSet];
 const practiceCategories = {
   mammals: { name: 'Zoogdieren', species: mammalSets.flatMap(set => set.species) },
   mushrooms: { name: 'Paddenstoelen', species: mushroomSet.species },
+  trees: { name: 'Bomen', species: treeSet.species },
   other: { name: 'Overig', species: [...herpetofaunaSet.species, ...fishSet.species] }
 };
 const familyByGenus = {
@@ -226,6 +228,36 @@ async function fetchCommonsPhotos(item, fromCategory = false, searchTerm = item.
 async function getPhotoPool(item) {
   if (photoPools.has(item.id)) return photoPools.get(item.id);
 
+  if (item.photoGroups) {
+    const groups = await Promise.all(item.photoGroups.map(async group => {
+      for (const searchTerm of group.searchTerms) {
+        const found = await fetchCommonsPhotos(item, false, searchTerm);
+        const matching = found.filter(photo => group.matchPattern.test(
+          `${photo.file} ${photo.description} ${(photo.categories || []).join(' ')}`
+        ));
+        if (matching.length) return matching.map(photo => ({ ...photo, groupLabel: group.label }));
+      }
+      const relatedNames = [...new Set([item.latin, ...(item.photoSearchTerms || [])])];
+      for (const relatedName of relatedNames) {
+        const related = await fetchCommonsPhotos(item, false, relatedName);
+        const matching = related.filter(photo => group.matchPattern.test(
+          `${photo.file} ${photo.description} ${(photo.categories || []).join(' ')}`
+        ));
+        if (matching.length) return matching.map(photo => ({ ...photo, groupLabel: group.label }));
+      }
+      throw new Error(`Geen bruikbare foto gevonden voor ${item.name}: ${group.label}.`);
+    }));
+    const seen = new Set();
+    const selected = groups.map(group => {
+      const photo = group.find(candidate => !seen.has(photoIdentity(candidate)));
+      if (!photo) throw new Error(`De fotogroepen voor ${item.name} bevatten geen drie verschillende foto's.`);
+      seen.add(photoIdentity(photo));
+      return photo;
+    });
+    photoPools.set(item.id, selected);
+    return selected;
+  }
+
   let pool = item.photos.map(photo => ({ ...photo, traits: getPhotoTraits(photo) }));
   const existing = new Set(pool.map(photoIdentity));
   const addUniquePhotos = additional => {
@@ -252,6 +284,8 @@ async function getPhotoPool(item) {
 }
 
 async function selectPhotos(item) {
+  if (item.photoGroups) return getPhotoPool(item);
+
   const pool = await getPhotoPool(item);
   const maxCount = Math.min(5, pool.length);
   const count = 2 + Math.floor(Math.random() * (maxCount - 1));
@@ -394,11 +428,11 @@ function renderPracticeCard() {
   selectPhotos(item).then(selectedPhotos => {
     if (request !== photoRequest || item !== practiceDeck[practiceCardIndex]) return;
     photos = selectedPhotos;
-    showPhoto();
+    showPhoto(item);
   }).catch(error => {
     if (request !== photoRequest || item !== practiceDeck[practiceCardIndex]) return;
     console.error(`Foto's laden mislukt voor ${item.name}.`, error);
-    showPhotoError(error);
+    showPhotoError(error, item);
   });
   updateUI();
 }
@@ -495,19 +529,20 @@ function renderCard() {
   }).catch(error => {
     if (request !== photoRequest || item !== deck[cardIndex]) return;
     console.error(`Foto's laden mislukt voor ${item.name}.`, error);
-    showPhotoError(error);
+    showPhotoError(error, item);
   });
   updateUI();
 }
 
-function showPhotoError(error) {
+function showPhotoError(error, item) {
   const image = document.getElementById('animalImage');
   const loader = document.getElementById('loader');
   const reason = error instanceof Error ? error.message : String(error);
   image.classList.remove('ready');
   image.removeAttribute('src');
   loader.style.display = '';
-  loader.textContent = `Minimaal 2 foto's konden niet worden geladen: ${reason}`;
+  const requirement = item?.photoGroups ? "Alle drie de benodigde foto's" : "Minimaal 2 foto's";
+  loader.textContent = `${requirement} konden niet worden geladen: ${reason}`;
   document.getElementById('photoCounter').textContent = '0 / 0';
   document.getElementById('photoAttribution').textContent = 'Foto niet beschikbaar';
   document.getElementById('photoSource').removeAttribute('href');
@@ -537,6 +572,7 @@ function showPhoto(item = deck[cardIndex]) {
   const nextButton = document.getElementById('nextPhoto');
 
   image.classList.remove('ready');
+  image.alt = `Foto van ${item?.name || 'een soort'}${photo.groupLabel ? `: ${photo.groupLabel}` : ''}`;
   loader.style.display = '';
   loader.innerHTML = '<div class="spinner"></div>Foto laden…';
   image.onload = () => {
@@ -551,14 +587,15 @@ function showPhoto(item = deck[cardIndex]) {
   document.getElementById('photoCounter').textContent = `${photoIndex + 1} / ${photos.length}`;
   const traits = getPhotoTraits(photo).map(trait => photoTraitLabels[trait]).filter(Boolean);
   const variant = traits.length ? ` · ${traits.join(', ')}` : '';
-  document.getElementById('photoAttribution').textContent = `${photo.creator} · ${photo.license}${variant}`;
+  const groupLabel = photo.groupLabel ? `${photo.groupLabel} · ` : '';
+  document.getElementById('photoAttribution').textContent = `${groupLabel}${photo.creator} · ${photo.license}${variant}`;
   document.getElementById('photoSource').href = photo.source || sourceURL(photo.file);
   previousButton.disabled = photos.length < 2;
   nextButton.disabled = photos.length < 2;
 }
 
 function changePhoto(direction) {
-  const item = deck[cardIndex];
+  const item = gameMode === 'practice' ? practiceDeck[practiceCardIndex] : deck[cardIndex];
   if (!item || photos.length < 2) return;
   photoIndex = (photoIndex + direction + photos.length) % photos.length;
   showPhoto(item);
