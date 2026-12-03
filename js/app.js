@@ -22,7 +22,52 @@ const mammals3WithFish = {
   species: [...mammalSets[2].species, ...fishSet.species]
 };
 const speciesSets = [...mammalSets.slice(0, 2), mammals3WithFish, herpetofaunaSet, mushroomSet];
+const practiceCategories = {
+  mammals: { name: 'Zoogdieren', species: mammalSets.flatMap(set => set.species) },
+  mushrooms: { name: 'Paddenstoelen', species: mushroomSet.species },
+  other: { name: 'Overig', species: [...herpetofaunaSet.species, ...fishSet.species] }
+};
+const familyByGenus = {
+  Cervus: 'Cervidae', Dama: 'Cervidae', Capreolus: 'Cervidae',
+  Sus: 'Suidae',
+  Canis: 'Canidae', Vulpes: 'Canidae', Nyctereutes: 'Canidae',
+  Felis: 'Felidae', Lynx: 'Felidae',
+  Myodes: 'Cricetidae', Cricetus: 'Cricetidae', Microtus: 'Cricetidae', Arvicola: 'Cricetidae', Ondatra: 'Cricetidae',
+  Sorex: 'Soricidae', Crocidura: 'Soricidae',
+  Apodemus: 'Muridae', Mus: 'Muridae', Micromys: 'Muridae', Rattus: 'Muridae',
+  Erinaceus: 'Erinaceidae', Talpa: 'Talpidae',
+  Lepus: 'Leporidae', Oryctolagus: 'Leporidae', Sciurus: 'Sciuridae',
+  Plecotus: 'Vespertilionidae', Pipistrellus: 'Vespertilionidae', Myotis: 'Vespertilionidae',
+  Nyctalus: 'Vespertilionidae', Eptesicus: 'Vespertilionidae',
+  Meles: 'Mustelidae', Neogale: 'Mustelidae', Mustela: 'Mustelidae', Martes: 'Mustelidae', Lutra: 'Mustelidae',
+  Procyon: 'Procyonidae', Castor: 'Castoridae', Myocastor: 'Echimyidae',
+  Phocoena: 'Phocoenidae', Halichoerus: 'Phocidae', Phoca: 'Phocidae',
+  Balaenoptera: 'Balaenopteridae', Megaptera: 'Balaenopteridae',
+  Lagenorhynchus: 'Delphinidae', Tursiops: 'Delphinidae',
+  Cyprinus: 'Cyprinidae', Rutilus: 'Cyprinidae', Abramis: 'Cyprinidae',
+  Tinca: 'Tincidae', Esox: 'Esocidae', Perca: 'Percidae',
+  Anguilla: 'Anguillidae', Gasterosteus: 'Gasterosteidae',
+  Vipera: 'Viperidae', Natrix: 'Colubridae', Lacerta: 'Lacertidae', Zootoca: 'Lacertidae',
+  Anguis: 'Anguidae', Trachemys: 'Emydidae', Pelobates: 'Pelobatidae',
+  Bufo: 'Bufonidae', Epidalea: 'Bufonidae', Rana: 'Ranidae', Pelophylax: 'Ranidae',
+  Triturus: 'Salamandridae', Salamandra: 'Salamandridae',
+  Ichthyosaura: 'Salamandridae', Lissotriton: 'Salamandridae',
+  Psathyrella: 'Psathyrellaceae', Coprinellus: 'Psathyrellaceae', Lacrymaria: 'Psathyrellaceae',
+  Coprinus: 'Agaricaceae', Macrolepiota: 'Agaricaceae', Marasmius: 'Marasmiaceae',
+  Mycena: 'Mycenaceae', Lactarius: 'Russulaceae', Paxillus: 'Paxillaceae',
+  Lepista: 'Tricholomataceae', Hebeloma: 'Hymenogastraceae',
+  Pluteus: 'Pluteaceae', Rhodocollybia: 'Marasmiaceae'
+};
+const visualGroupByGenus = {
+  Cervus: 'hoofed mammals', Dama: 'hoofed mammals', Capreolus: 'hoofed mammals', Sus: 'hoofed mammals'
+};
+const bodyGroupByGenus = {
+  Cervus: 'large land mammals', Dama: 'large land mammals', Capreolus: 'large land mammals',
+  Sus: 'large land mammals', Canis: 'large land mammals', Vulpes: 'large land mammals',
+  Nyctereutes: 'large land mammals', Felis: 'large land mammals', Lynx: 'large land mammals'
+};
 let mode = 'all';
+let gameMode = 'flashcards';
 let deck = [];
 let cardIndex = 0;
 let photoIndex = 0;
@@ -34,6 +79,15 @@ let streak = 0;
 let bestStreak = 0;
 let speciesSetId = speciesSets[0].id;
 let species = speciesSets[0].species;
+let practiceCategoryId = 'mammals';
+let optionCount = 4;
+let practiceDeck = [];
+let practiceCardIndex = 0;
+let practiceAnsweredCount = 0;
+let practiceRound = 1;
+let practiceWrong = [];
+let practiceChoices = [];
+let practiceRoundCorrect = 0;
 
 const game = document.getElementById('game');
 const speciesGrid = document.getElementById('speciesGrid');
@@ -46,6 +100,10 @@ const allTab = document.getElementById('allTab');
 const hardTab = document.getElementById('hardTab');
 const setTabs = [...document.querySelectorAll('.set-tab')];
 const activeSetName = document.getElementById('activeSetName');
+const flashcardsTab = document.getElementById('flashcardsTab');
+const practiceTab = document.getElementById('practiceTab');
+const flashcardSettings = document.getElementById('flashcardSettings');
+const practiceSettings = document.getElementById('practiceSettings');
 
 const esc = value => {
   const div = document.createElement('div');
@@ -268,6 +326,145 @@ function buildDeck() {
   return shuffle(selected);
 }
 
+function buildPracticeDeck(items) {
+  const questions = [];
+  while (questions.length < 25) questions.push(...shuffle(items));
+  return questions.slice(0, 25);
+}
+
+function buildPracticeChoices(item) {
+  const items = practiceCategories[practiceCategoryId].species;
+  const genus = item.latin.split(' ')[0];
+  const family = item.family || familyByGenus[genus];
+  const visualGroup = item.visualGroup || visualGroupByGenus[genus];
+  const bodyGroup = item.bodyGroup || bodyGroupByGenus[genus];
+  const sameGenus = items.filter(candidate => candidate.id !== item.id && candidate.latin.split(' ')[0] === genus);
+  const sameFamily = family
+    ? items.filter(candidate => candidate.id !== item.id
+      && candidate.latin.split(' ')[0] !== genus
+      && (candidate.family || familyByGenus[candidate.latin.split(' ')[0]]) === family)
+    : [];
+  const relatedIds = new Set([...sameGenus, ...sameFamily].map(candidate => candidate.id));
+  const sameVisualGroup = visualGroup
+    ? items.filter(candidate => candidate.id !== item.id
+      && !relatedIds.has(candidate.id)
+      && (candidate.visualGroup || visualGroupByGenus[candidate.latin.split(' ')[0]]) === visualGroup)
+    : [];
+  const similarIds = new Set([...relatedIds, ...sameVisualGroup.map(candidate => candidate.id)]);
+  const sameBodyGroup = bodyGroup
+    ? items.filter(candidate => candidate.id !== item.id
+      && !similarIds.has(candidate.id)
+      && (candidate.bodyGroup || bodyGroupByGenus[candidate.latin.split(' ')[0]]) === bodyGroup)
+    : [];
+  const allSimilarIds = new Set([...similarIds, ...sameBodyGroup.map(candidate => candidate.id)]);
+  const remaining = shuffle(items.filter(candidate => candidate.id !== item.id && !allSimilarIds.has(candidate.id)));
+  const distractors = [...shuffle(sameGenus), ...shuffle(sameFamily), ...shuffle(sameVisualGroup), ...shuffle(sameBodyGroup), ...remaining].slice(0, optionCount - 1);
+  return shuffle([item, ...distractors]);
+}
+
+function startPractice() {
+  practiceDeck = buildPracticeDeck(practiceCategories[practiceCategoryId].species);
+  practiceRound = 1;
+  streak = 0;
+  bestStreak = 0;
+  startPracticeRound();
+}
+
+function startPracticeRound() {
+  practiceCardIndex = 0;
+  practiceAnsweredCount = 0;
+  practiceWrong = [];
+  practiceRoundCorrect = 0;
+  renderPracticeCard();
+}
+
+function renderPracticeCard() {
+  if (practiceCardIndex >= practiceDeck.length) {
+    finishPracticeRound();
+    return;
+  }
+
+  const item = practiceDeck[practiceCardIndex];
+  practiceChoices = buildPracticeChoices(item);
+  const request = ++photoRequest;
+  photoIndex = 0;
+  photos = [];
+  game.innerHTML = `<div class="photo"><img id="animalImage" alt="Foto van een soort"><div class="loader" id="loader"><div class="spinner"></div>Foto laden…</div></div><div class="photo-controls"><button class="photo-arrow" id="previousPhoto" type="button" aria-label="Vorige foto" onclick="changePhoto(-1)">‹</button><span id="photoCounter" aria-live="polite"></span><button class="photo-arrow" id="nextPhoto" type="button" aria-label="Volgende foto" onclick="changePhoto(1)">›</button></div><div class="credit"><span id="photoAttribution"></span><a id="photoSource" target="_blank" rel="noopener">Bron</a></div><div class="content"><div class="eyebrow">Ronde ${practiceRound} · vraag ${practiceCardIndex + 1} van ${practiceDeck.length}</div><div class="question">Welke soort is dit?</div><div class="practice-options">${practiceChoices.map((choice, index) => `<button class="practice-option" data-choice-id="${esc(choice.id)}" onclick="answerPractice(${index})">${esc(choice.name)}</button>`).join('')}</div><div id="practiceResponse" aria-live="polite"></div></div>`;
+
+  selectPhotos(item).then(selectedPhotos => {
+    if (request !== photoRequest || item !== practiceDeck[practiceCardIndex]) return;
+    photos = selectedPhotos;
+    showPhoto();
+  }).catch(error => {
+    if (request !== photoRequest || item !== practiceDeck[practiceCardIndex]) return;
+    console.error(`Foto's laden mislukt voor ${item.name}.`, error);
+    showPhotoError(error);
+  });
+  updateUI();
+}
+
+function answerPractice(choiceIndex) {
+  const item = practiceDeck[practiceCardIndex];
+  const selected = practiceChoices[choiceIndex];
+  if (!item || !selected || document.querySelector('.practice-option:disabled')) return;
+
+  const isCorrect = selected.id === item.id;
+  document.querySelectorAll('.practice-option').forEach(button => {
+    button.disabled = true;
+    if (button.dataset.choiceId === item.id) button.classList.add('correct');
+    else if (button.dataset.choiceId === selected.id && !isCorrect) button.classList.add('incorrect');
+  });
+  if (isCorrect) {
+    practiceRoundCorrect++;
+  } else {
+    practiceWrong.push(item);
+  }
+  practiceAnsweredCount++;
+  recordLearningAnswer(item, isCorrect);
+
+  const response = document.getElementById('practiceResponse');
+  response.innerHTML = `<p class="practice-feedback">${isCorrect ? 'Goed gedaan!' : `Het juiste antwoord is ${esc(item.name)}.`}</p><button class="btn primary practice-next" onclick="nextPracticeQuestion()">${practiceCardIndex + 1 === practiceDeck.length ? 'Bekijk ronde' : 'Volgende vraag'}</button>`;
+  updateUI();
+}
+
+function nextPracticeQuestion() {
+  practiceCardIndex++;
+  renderPracticeCard();
+}
+
+function finishPracticeRound() {
+  updateUI();
+  if (practiceWrong.length) {
+    game.innerHTML = `<div class="finish"><div class="emoji">🌱</div><div class="eyebrow">Ronde ${practiceRound} voltooid</div><h1>${practiceRoundCorrect} van ${practiceDeck.length} goed</h1><p>${practiceWrong.length} ${practiceWrong.length === 1 ? 'vraag komt' : 'vragen komen'} terug in de volgende ronde.</p><div class="actions"><button class="btn primary" onclick="retryPracticeWrong()">Start ronde ${practiceRound + 1} · ${practiceWrong.length} vragen</button></div></div>`;
+  } else {
+    game.innerHTML = `<div class="finish"><div class="emoji">🏆</div><div class="eyebrow">Alles goed beantwoord</div><h1>Goed gedaan!</h1><p>Je hebt alle vragen uit de laatste ronde goed beantwoord. Dat kostte ${practiceRound} ${practiceRound === 1 ? 'ronde' : 'rondes'}.</p><div class="actions"><button class="btn primary" onclick="startPractice()">Nieuwe oefenronde</button></div></div>`;
+    syncNow(true);
+  }
+}
+
+function retryPracticeWrong() {
+  practiceDeck = shuffle(practiceWrong);
+  practiceRound++;
+  startPracticeRound();
+}
+
+function recordLearningAnswer(item, isCorrect) {
+  learning[item.id] ??= { seen: 0, correct: 0, incorrect: 0, last_seen: null, updated_at: null };
+  const progress = learning[item.id];
+  progress.seen++;
+  progress.last_seen = progress.updated_at = new Date().toISOString();
+  if (isCorrect) {
+    progress.correct++;
+    streak++;
+    bestStreak = Math.max(bestStreak, streak);
+  } else {
+    progress.incorrect++;
+    streak = 0;
+  }
+  saveProgress();
+  scheduleSync();
+}
+
 function renderCard() {
   if (cardIndex >= deck.length) {
     finish();
@@ -376,21 +573,8 @@ function reveal() {
 
 function rate(isCorrect) {
   const item = deck[cardIndex];
-  learning[item.id] ??= { seen: 0, correct: 0, incorrect: 0, last_seen: null, updated_at: null };
-  const progress = learning[item.id];
-  progress.seen++;
-  progress.last_seen = progress.updated_at = new Date().toISOString();
-  if (isCorrect) {
-    progress.correct++;
-    streak++;
-    bestStreak = Math.max(bestStreak, streak);
-  } else {
-    progress.incorrect++;
-    streak = 0;
-  }
+  recordLearningAnswer(item, isCorrect);
   round[item.id] = isCorrect;
-  saveProgress();
-  scheduleSync();
   cardIndex++;
   renderGrid();
   renderCard();
@@ -407,6 +591,15 @@ function renderGrid() {
 }
 
 function updateUI() {
+  if (gameMode === 'practice') {
+    seen.textContent = `${practiceAnsweredCount} / ${practiceDeck.length}`;
+    correct.textContent = practiceRoundCorrect;
+    incorrect.textContent = practiceWrong.length;
+    best.textContent = bestStreak;
+    document.getElementById('streak').textContent = streak;
+    progressBar.style.width = (practiceDeck.length ? practiceAnsweredCount / practiceDeck.length * 100 : 0) + '%';
+    return;
+  }
   const results = Object.values(round);
   const correctCount = results.filter(Boolean).length;
   seen.textContent = `${results.length} / ${deck.length}`;
@@ -432,6 +625,44 @@ function setMode(nextMode) {
   restart();
 }
 
+function setGameMode(nextMode) {
+  gameMode = nextMode;
+  const practice = nextMode === 'practice';
+  flashcardsTab.classList.toggle('active', !practice);
+  practiceTab.classList.toggle('active', practice);
+  flashcardsTab.setAttribute('aria-pressed', String(!practice));
+  practiceTab.setAttribute('aria-pressed', String(practice));
+  flashcardSettings.hidden = practice;
+  practiceSettings.hidden = !practice;
+  document.getElementById('progressPanel').hidden = practice;
+  activeSetName.textContent = practice ? practiceCategories[practiceCategoryId].name : speciesSets.find(set => set.id === speciesSetId).name;
+  if (practice) startPractice();
+  else restart();
+}
+
+function setPracticeCategory(categoryId) {
+  if (!practiceCategories[categoryId]) return;
+  practiceCategoryId = categoryId;
+  document.querySelectorAll('.category-tab').forEach(button => {
+    const active = button.dataset.categoryId === categoryId;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  activeSetName.textContent = practiceCategories[categoryId].name;
+  if (gameMode === 'practice') startPractice();
+}
+
+function setOptionCount(count) {
+  if (![4, 6].includes(count)) return;
+  optionCount = count;
+  document.querySelectorAll('[data-option-count]').forEach(button => {
+    const active = Number(button.dataset.optionCount) === count;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  if (gameMode === 'practice') startPractice();
+}
+
 function setSpeciesSet(nextSetId) {
   const nextSet = speciesSets.find(set => set.id === nextSetId);
   if (!nextSet) return;
@@ -450,6 +681,10 @@ function setSpeciesSet(nextSetId) {
 }
 
 function restart() {
+  if (gameMode === 'practice') {
+    startPractice();
+    return;
+  }
   deck = buildDeck();
   cardIndex = 0;
   round = {};
@@ -479,7 +714,9 @@ window.addEventListener('keydown', event => {
   }
 });
 
-window.addEventListener('progress-updated', restart);
+window.addEventListener('progress-updated', () => {
+  if (gameMode === 'flashcards') restart();
+});
 
 Object.assign(window, {
   backdropClose,
@@ -491,6 +728,13 @@ Object.assign(window, {
   restart,
   saveConfig,
   setMode,
+  setGameMode,
+  setPracticeCategory,
+  setOptionCount,
+  answerPractice,
+  nextPracticeQuestion,
+  retryPracticeWrong,
+  startPractice,
   setSpeciesSet,
   signIn,
   signOut,

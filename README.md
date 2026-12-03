@@ -21,6 +21,10 @@ Open daarna `http://localhost:8000`. Een HTTP-server voorkomt problemen met het 
 - `js/supabase.js`: account- en synchronisatiecode
 - `data/mammals.js`, `data/herpetofauna.js`, `data/fish.js` en `data/mushrooms.js`: soorten per diergroep, inclusief natuurinformatie en foto's
 
+## Oefenstanden
+
+Naast de bestaande kaartmodus is er een meerkeuzestand met 25 vragen per eerste ronde en keuze uit vier of zes antwoorden. De antwoordopties komen uit dezelfde soortgroep en krijgen waar mogelijk soorten uit hetzelfde geslacht of dezelfde familie als afleiders; als die er te weinig zijn, vult de app aan met verwante soorten. Na iedere ronde worden alleen fout beantwoorde vragen herhaald, totdat alle vragen een keer goed zijn beantwoord. De beschikbare groepen zijn zoogdieren, paddenstoelen en overig (reptielen, amfibieën en vissen); bomen, planten, insecten en vogels verschijnen zodra die soortensets zijn toegevoegd. Bij een groep met minder dan 25 soorten kan een soort binnen de eerste ronde vaker voorkomen.
+
 ## v0.5
 
 Na het onthullen van een kaart toont de app per soort herkenningskenmerken en natuurinformatie zoals grootte, voorkomen, zeldzaamheid, zichtmoment, rol in het ecosysteem en bijzondere verhalen.

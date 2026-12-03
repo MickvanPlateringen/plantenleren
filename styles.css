@@ -91,6 +91,22 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .metric:first-of-type { border-top: 0; }
 .metric span { color: var(--muted); }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.game-mode-tabs { margin-bottom: 10px; }
+#flashcardSettings[hidden], #practiceSettings[hidden] { display: none; }
+.settings-label { margin: 12px 0 7px; color: var(--muted); font-size: 11px; }
+.category-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.category-tab { min-height: 40px; padding: 8px 5px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: #fff; font-size: 10px; font-weight: 800; line-height: 1.25; cursor: pointer; }
+.category-tab.active { border-color: #91a68c; color: var(--forest); background: #edf4e8; }
+.category-tab:disabled { color: #929991; background: #f0f1ed; cursor: not-allowed; }
+.option-count-picker { margin-bottom: 10px; }
+.practice-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; max-width: 650px; margin: 18px auto 0; }
+.practice-option { min-height: 52px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: white; font-weight: 750; cursor: pointer; }
+.practice-option:hover:not(:disabled) { border-color: var(--forest2); background: #edf4e8; }
+.practice-option:disabled { cursor: default; }
+.practice-option.correct { border-color: #8eae88; color: var(--forest); background: var(--green); }
+.practice-option.incorrect { border-color: #d49b91; color: var(--redink); background: var(--red); }
+.practice-feedback { margin: 12px 0 0; font-weight: 750; }
+.practice-next { margin-top: 12px; }
 .set-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 9px; }
 .set-tab { min-height: 40px; padding: 8px 5px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: #fff; font-size: 10px; font-weight: 800; line-height: 1.25; cursor: pointer; }
 .set-tab.active { border-color: #91a68c; color: var(--forest); background: #edf4e8; }
@@ -142,6 +158,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
   .credit { padding-right: 13px; padding-left: 13px; }
   .content { padding: 17px 13px; }
   .question { font-size: 25px; }
+  .practice-options { gap: 7px; }
+  .practice-option { min-height: 48px; padding: 8px 5px; font-size: 13px; }
   .name { font-size: 32px; }
   .species-facts { grid-template-columns: 1fr; }
   .side { grid-template-columns: 1fr; }
