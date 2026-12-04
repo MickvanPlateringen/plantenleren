@@ -12,11 +12,16 @@ python -m http.server 8000
 
 Open daarna `http://localhost:8000`. Een HTTP-server voorkomt problemen met het laden van JavaScript-modules vanuit `file://`.
 
+## Installeren als webapp
+
+De site is een PWA en kan via HTTPS in een moderne browser aan het startscherm worden toegevoegd. Op localhost werkt dit ook zonder HTTPS. De leermodule, soorten en voortgangsschermen worden vooraf beschikbaar gemaakt voor offline gebruik; bezochte lokale foto's worden daarna eveneens gecachet. Foto's ophalen in fotobeheer en accountsynchronisatie vereisen een internetverbinding.
+
 ## Projectstructuur
 
 - `index.html`: pagina en bediening
 - `styles.css`: presentatie en responsive styling
 - `js/app.js`: spel, kaarten en fotoviewer
+- `manifest.webmanifest`, `service-worker.js` en `js/pwa.js`: PWA-installatie en offline cache
 - `js/progress.js`: lokale leerstatus en XP
 - `photo-review.html` en `js/photo-review.js`: kandidaten bekijken en goedgekeurde foto's lokaal beheren
 - `data/approved-photos.json`: catalogus met gecontroleerde foto's, bronvermelding en licentie
