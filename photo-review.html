@@ -16,8 +16,8 @@
     <section class="intro">
       <p class="eyebrow">Lokale fotocatalogus</p>
       <h1>Foto’s controleren</h1>
-      <p>Bekijk een voorselectie van afbeeldingen met een exacte soortnaam-match, kies zelf de juiste foto’s en sla alleen goedgekeurde afbeeldingen op in de projectmap.</p>
-      <div class="notice">Foto’s worden pas onderdeel van de app nadat je ze selecteert en op <strong>Goedkeuren en opslaan</strong> klikt.</div>
+      <p>Zoek en bewaar automatisch Commons-foto’s met een exacte soortnaam-match. Dierenfoto’s worden lokaal op levende dieren gecontroleerd; twijfelgevallen worden overgeslagen.</p>
+      <div class="notice">De beeldherkenning draait in je browser. De Transformers.js-module en het model worden van esm.sh en Hugging Face gedownload; foto’s worden niet naar een AI-dienst gestuurd. Het model wordt in de browsercache bewaard. Controleer steekproefsgewijs de resultaten en licenties.</div>
     </section>
 
     <section class="workspace" aria-label="Fotobeoordeling">
@@ -49,14 +49,17 @@
         <button id="chooseFolder" class="button secondary" type="button">Kies projectmap…</button>
         <span id="folderStatus" class="folder-status">Geen projectmap gekozen</span>
         <button id="searchCandidates" class="button secondary" type="button">Zoek kandidaten op Commons</button>
+        <button id="autoCurate" class="button primary" type="button" disabled>Automatisch verzamelen en opslaan</button>
+        <button id="stopCurating" class="button stop" type="button" disabled>Stop na huidige soort</button>
       </div>
       <p id="searchStatus" class="status" aria-live="polite"></p>
+      <p id="automationStatus" class="status" aria-live="polite"></p>
       <div id="candidateList" class="candidate-grid"></div>
       <div class="save-row">
         <p id="selectionStatus" class="status" aria-live="polite"></p>
         <button id="approveSelection" class="button primary" type="button">Goedkeuren en opslaan</button>
       </div>
-      <p class="legal-note">De voorselectie vereist een exacte wetenschappelijke naam of opgegeven synoniem in de bestandsnaam, beschrijving of Commons-categorie. Controleer de afbeelding zelf, plus maker en licentie, vóór goedkeuring. De bron, maker, licentie en oorspronkelijke bestandsnaam worden bewaard.</p>
+      <p class="legal-note">Automatische selectie blijft een schatting en garandeert niet dat iedere foto correct is. Dierenfoto’s worden conservatief gefilterd op metadata en beeldclassificatie; soorten zonder drie voldoende zekere kandidaten worden overgeslagen. Controleer steekproefsgewijs de beelden en licenties. De bron, maker, licentie en oorspronkelijke bestandsnaam worden bewaard.</p>
     </section>
   </main>
   <script type="module" src="js/photo-review.js"></script>

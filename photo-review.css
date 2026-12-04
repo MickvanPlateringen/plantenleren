@@ -47,6 +47,7 @@ select, .metadata-input { width: 100%; padding: 10px 12px; border: 1px solid var
 .navigation button, .button { padding: 10px 14px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--text); font-weight: 750; }
 button:disabled { cursor: not-allowed; opacity: .48; }
 .button.primary { border-color: var(--forest); background: var(--forest); color: white; }
+.button.stop { border-color: var(--danger); color: var(--danger); }
 .button.secondary { white-space: nowrap; }
 .task-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 26px 0 2px; }
 .task-heading h2 { margin: 0; font-size: 27px; }

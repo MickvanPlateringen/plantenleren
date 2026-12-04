@@ -3,6 +3,19 @@ import { speciesSets } from '../data/species-sets.js';
 const API_URL = 'https://commons.wikimedia.org/w/api.php';
 const CATALOG_URL = 'data/approved-photos.json';
 const DRAFT_KEY = 'soortenleren-photo-review-v1';
+const VISION_MODEL = 'Xenova/clip-vit-base-patch32';
+const VISION_MODEL_URL = 'https://esm.sh/@huggingface/transformers@3.7.2?bundle';
+const MAX_VISION_CANDIDATES = 8;
+const ANIMAL_IMAGE_LABELS = [
+  'a photograph of a live animal',
+  'a photograph of a dead animal carcass',
+  'a photograph of an animal skull or skeleton',
+  'a photograph of a taxidermy or stuffed animal'
+];
+const FORBIDDEN_ANIMAL_TERMS = [
+  'skull', 'skeleton', 'carcass', 'corpse', 'dead', 'roadkill',
+  'taxidermy', 'stuffed', 'trophy', 'bones', 'bone'
+];
 const allSpecies = speciesSets.flatMap(set => set.species.map(item => ({ ...item, setName: set.name })));
 const tasks = allSpecies.map(item => ({ item }));
 
@@ -13,13 +26,20 @@ const selectionStatus = document.getElementById('selectionStatus');
 const folderStatus = document.getElementById('folderStatus');
 const chooseFolderButton = document.getElementById('chooseFolder');
 const searchButton = document.getElementById('searchCandidates');
+const autoCurateButton = document.getElementById('autoCurate');
+const stopCuratingButton = document.getElementById('stopCurating');
 const approveButton = document.getElementById('approveSelection');
+const automationStatus = document.getElementById('automationStatus');
 const taskDrafts = new Map();
 let activeTaskIndex = 0;
 let candidates = [];
 let projectDirectory = null;
 let approvedCatalog = { version: 1, species: {} };
 let catalogLoadError = '';
+let visionClassifier = null;
+let isAutoCurating = false;
+let stopAutoCuration = false;
+let lastCommonsRequestAt = 0;
 
 function escapeHtml(value) {
   const element = document.createElement('span');
@@ -126,6 +146,9 @@ function makeCandidate(page, fallback = {}) {
 }
 
 async function commonsRequest(parameters) {
+  const wait = Math.max(0, 200 - (Date.now() - lastCommonsRequestAt));
+  if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+  lastCommonsRequestAt = Date.now();
   const url = new URL(API_URL);
   Object.entries({ ...parameters, format: 'json', formatversion: 2, origin: '*' })
     .forEach(([key, value]) => url.searchParams.set(key, value));
@@ -191,6 +214,30 @@ function searchTermsForTask(task) {
   return [task.item.latin, ...(task.item.photoSearchTerms || []), task.item.commonsName].filter(Boolean);
 }
 
+function preselectCandidates(task) {
+  const draft = getTaskDraft(task);
+  const selected = new Set(draft.selected);
+  if (selected.size >= 3) return 0;
+
+  const recommendations = candidates
+    .filter(candidate => candidate.level === 'Sterke match'
+      && candidate.creator?.trim()
+      && candidate.license?.trim()
+      && !selected.has(candidate.id))
+    .sort((a, b) => b.score - a.score);
+  let added = 0;
+  for (const candidate of recommendations) {
+    if (selected.size >= 3) break;
+    selected.add(candidate.id);
+    added++;
+  }
+  if (added) {
+    draft.selected = [...selected];
+    saveDraft();
+  }
+  return added;
+}
+
 async function searchCommons(task) {
   const terms = [...new Set(searchTermsForTask(task))].slice(0, 5);
   const results = [];
@@ -219,6 +266,86 @@ async function searchCommons(task) {
   return results.sort((a, b) => b.score - a.score).slice(0, 40);
 }
 
+function hasForbiddenAnimalText(candidate) {
+  const text = normalizedText([candidate.file, candidate.description, ...candidate.categories].join(' '));
+  return FORBIDDEN_ANIMAL_TERMS.some(term => containsExactName(text, term));
+}
+
+async function loadVisionClassifier() {
+  if (visionClassifier) return visionClassifier;
+  setAutomationStatus('Beeldmodel laden; de eerste download kan even duren…');
+  const { pipeline } = await import(VISION_MODEL_URL);
+  visionClassifier = await pipeline('zero-shot-image-classification', VISION_MODEL);
+  return visionClassifier;
+}
+
+async function classifyAnimalImage(classifier, candidate) {
+  const results = await classifier(candidate.thumburl, ANIMAL_IMAGE_LABELS);
+  const liveResult = results.find(result => result.label === ANIMAL_IMAGE_LABELS[0]);
+  const strongestRejectedScore = Math.max(...results
+    .filter(result => result.label !== ANIMAL_IMAGE_LABELS[0])
+    .map(result => result.score));
+  const liveScore = liveResult?.score || 0;
+  return {
+    candidate,
+    liveScore,
+    accepted: liveScore >= 0.55 && liveScore - strongestRejectedScore >= 0.2
+  };
+}
+
+async function getAutomaticCandidates(task) {
+  const titles = (task.item.photos || []).map(fileTitleFromPhoto).filter(Boolean);
+  const existing = await getFileInformation(titles, task.item);
+  const searched = await searchCommons(task);
+  const known = new Set();
+  return [...existing, ...searched]
+    .filter(candidate => {
+      if (known.has(candidate.id)) return false;
+      known.add(candidate.id);
+      return candidate.level === 'Sterke match'
+        && candidate.creator?.trim()
+        && candidate.license?.trim()
+        && (!isAnimal(task.item) || !hasForbiddenAnimalText(candidate));
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, MAX_VISION_CANDIDATES);
+}
+
+function isAnimal(item) {
+  return !item.isMushroom && !item.isTree;
+}
+
+async function selectAutomaticPhotos(task, classifier) {
+  const available = await getAutomaticCandidates(task);
+  if (available.length < 3) {
+    return { photos: [], reason: `slechts ${available.length} sterke kandidaten met maker en licentie` };
+  }
+
+  if (!isAnimal(task.item)) return { photos: available.slice(0, 3) };
+
+  const results = [];
+  const imageErrors = [];
+  for (const candidate of available) {
+    try {
+      results.push(await classifyAnimalImage(classifier, candidate));
+    } catch (error) {
+      imageErrors.push(`${candidate.file}: ${error.message}`);
+    }
+  }
+  const safePhotos = results
+    .filter(result => result.accepted)
+    .sort((a, b) => b.liveScore - a.liveScore || b.candidate.score - a.candidate.score)
+    .slice(0, 3)
+    .map(result => ({ ...result.candidate, liveScore: result.liveScore }));
+  if (safePhotos.length < 3) {
+    const errorNote = imageErrors.length
+      ? `; beeldcontrolefouten: ${imageErrors.slice(0, 2).join(', ')}${imageErrors.length > 2 ? ` en ${imageErrors.length - 2} meer` : ''}`
+      : '';
+    return { photos: [], reason: `slechts ${safePhotos.length} dierenfoto’s voldeden aan de lokale levende-diercontrole${errorNote}` };
+  }
+  return { photos: safePhotos };
+}
+
 function renderCandidates() {
   const task = getTask();
   const draft = getTaskDraft(task);
@@ -238,7 +365,7 @@ function renderCandidates() {
       <div class="candidate-body">
         <p class="candidate-title">${escapeHtml(candidate.file)}</p>
         <p class="match-badge${candidate.level === 'Sterke match' ? ' strong' : ''}">${escapeHtml(candidate.level)} · ${escapeHtml(candidate.reason)}</p>
-        <label class="candidate-check"><input type="checkbox" data-select="${index}"${checked ? ' checked' : ''}> Goedkeuren</label>
+        <label class="candidate-check"><input type="checkbox" data-select="${index}"${checked ? ' checked' : ''}> Selecteren voor goedkeuring</label>
         <div class="metadata-fields">
           <label>Maker<input class="metadata-input" data-meta="creator" value="${escapeHtml(creator)}" autocomplete="off"></label>
           <label>Licentie<input class="metadata-input" data-meta="license" value="${escapeHtml(license)}" autocomplete="off"></label>
@@ -265,6 +392,18 @@ function updateSelectionStatus() {
     || availableSelected < 3 || availableSelected > 5;
 }
 
+function updateAutomationControls(running = isAutoCurating) {
+  isAutoCurating = running;
+  taskSelect.disabled = running;
+  document.getElementById('previousTask').disabled = running || activeTaskIndex === 0;
+  document.getElementById('nextTask').disabled = running || activeTaskIndex === tasks.length - 1;
+  chooseFolderButton.disabled = running;
+  searchButton.disabled = running || !catalogReady();
+  approveButton.disabled = running || approveButton.disabled;
+  autoCurateButton.disabled = running || !catalogReady() || !projectDirectory;
+  stopCuratingButton.disabled = !running;
+}
+
 function catalogReady() {
   return !catalogLoadError;
 }
@@ -287,7 +426,7 @@ function renderTask() {
   document.getElementById('setName').textContent = task.item.setName;
   document.getElementById('speciesName').textContent = task.item.name;
   document.getElementById('latinName').textContent = task.item.latin;
-  document.getElementById('reviewGuidance').textContent = 'Kies drie tot vijf foto’s uit de voorselectie met een soortmatch.';
+  document.getElementById('reviewGuidance').textContent = 'Controleer de afbeelding, maker en licentie van de voorgeselecteerde sterke matches. Niets wordt opgeslagen totdat je op Goedkeuren en opslaan klikt.';
   document.getElementById('previousTask').disabled = activeTaskIndex === 0;
   document.getElementById('nextTask').disabled = activeTaskIndex === tasks.length - 1;
   candidates = [];
@@ -331,6 +470,7 @@ async function chooseProjectDirectory() {
     folderStatus.textContent = `Projectmap gekozen: ${directory.name}`;
     folderStatus.classList.remove('error');
     updateSelectionStatus();
+    updateAutomationControls();
   } catch (error) {
     if (error.name === 'AbortError') return;
     folderStatus.textContent = `Projectmap niet beschikbaar: ${error.message}`;
@@ -343,6 +483,11 @@ async function writeFile(directory, name, contents) {
   const writable = await fileHandle.createWritable();
   await writable.write(contents);
   await writable.close();
+}
+
+async function writeCatalog() {
+  const dataDirectory = await projectDirectory.getDirectoryHandle('data');
+  await writeFile(dataDirectory, 'approved-photos.json', JSON.stringify(approvedCatalog, null, 2) + '\n');
 }
 
 async function convertToWebp(url) {
@@ -378,7 +523,10 @@ async function writeApprovedPhoto(candidate, task, index, metadata) {
     creator: metadata.creator.trim(),
     license: metadata.license.trim(),
     licenseUrl: metadata.licenseUrl.trim(),
-    description: candidate.description
+    description: candidate.description,
+    screening: Number.isFinite(candidate.liveScore)
+      ? { model: VISION_MODEL, liveAnimalScore: Number(candidate.liveScore.toFixed(4)) }
+      : undefined
   };
 }
 
@@ -406,8 +554,7 @@ async function approveSelection() {
       savedPhotos.push(await writeApprovedPhoto(candidate, task, index, metadata));
     }
     approvedCatalog.species[task.item.id] = { photos: savedPhotos };
-    const dataDirectory = await projectDirectory.getDirectoryHandle('data');
-    await writeFile(dataDirectory, 'approved-photos.json', JSON.stringify(approvedCatalog, null, 2) + '\n');
+    await writeCatalog();
     draft.selected = [];
     saveDraft();
     updateProgress();
@@ -418,6 +565,66 @@ async function approveSelection() {
     selectionStatus.textContent = `Opslaan mislukt: ${error.message}`;
     selectionStatus.classList.add('error');
   } finally {
+    updateSelectionStatus();
+  }
+}
+
+function setAutomationStatus(message, error = false) {
+  automationStatus.textContent = message;
+  automationStatus.classList.toggle('error', error);
+}
+
+async function runAutomaticCuration() {
+  if (!projectDirectory || !catalogReady() || isAutoCurating) return;
+  stopAutoCuration = false;
+  updateAutomationControls(true);
+  let savedCount = 0;
+  let skippedCount = 0;
+  let failedCount = 0;
+  const skipped = [];
+  const failed = [];
+  try {
+    const needsAnimalModel = tasks.some(task => isAnimal(task.item) && !isTaskComplete(task));
+    const classifier = needsAnimalModel ? await loadVisionClassifier() : null;
+    for (let index = 0; index < tasks.length; index++) {
+      if (stopAutoCuration) break;
+      const task = tasks[index];
+      if (isTaskComplete(task)) continue;
+      setAutomationStatus(`Soort ${index + 1}/${tasks.length}: kandidaten zoeken voor ${task.item.name}…`);
+      try {
+        const { photos, reason } = await selectAutomaticPhotos(task, classifier);
+        if (photos.length !== 3) {
+          skippedCount++;
+          skipped.push(`${task.item.name} (${reason})`);
+          continue;
+        }
+        const savedPhotos = [];
+        for (let photoIndex = 0; photoIndex < photos.length; photoIndex++) {
+          const candidate = photos[photoIndex];
+          savedPhotos.push(await writeApprovedPhoto(candidate, task, photoIndex, candidate));
+        }
+        approvedCatalog.species[task.item.id] = { photos: savedPhotos };
+        await writeCatalog();
+        savedCount++;
+        updateProgress();
+        setAutomationStatus(`Opgeslagen: ${task.item.name} (${savedCount} soorten klaar).`);
+      } catch (error) {
+        failedCount++;
+        failed.push(`${task.item.name} (${error.message})`);
+        console.error(`Automatisch verzamelen voor ${task.item.name} is mislukt.`, error);
+      }
+    }
+    const stopped = stopAutoCuration ? ' Gestopt op verzoek.' : '';
+    const details = [
+      skipped.length ? `Overgeslagen: ${skipped.slice(0, 8).join('; ')}${skipped.length > 8 ? `; en ${skipped.length - 8} meer` : ''}.` : '',
+      failed.length ? `Mislukt: ${failed.slice(0, 5).join('; ')}${failed.length > 5 ? `; en ${failed.length - 5} meer` : ''}.` : ''
+    ].filter(Boolean).join(' ');
+    setAutomationStatus(`Klaar: ${savedCount} soorten opgeslagen, ${skippedCount} overgeslagen, ${failedCount} mislukt.${stopped} ${details}`);
+  } catch (error) {
+    console.error('Automatisch fotobeheer is gestopt.', error);
+    setAutomationStatus(`Automatisering mislukt: ${error.message}`, true);
+  } finally {
+    updateAutomationControls(false);
     updateSelectionStatus();
   }
 }
@@ -442,7 +649,7 @@ async function initialize() {
   } catch (error) {
     catalogLoadError = `Fotocatalogus laden mislukt: ${error.message}`;
   }
-  searchButton.disabled = !catalogReady();
+  updateAutomationControls();
   updateProgress();
   renderTask();
 }
@@ -451,6 +658,11 @@ taskSelect.addEventListener('change', () => changeTask(Number(taskSelect.value))
 document.getElementById('previousTask').addEventListener('click', () => changeTask(activeTaskIndex - 1));
 document.getElementById('nextTask').addEventListener('click', () => changeTask(activeTaskIndex + 1));
 chooseFolderButton.addEventListener('click', chooseProjectDirectory);
+autoCurateButton.addEventListener('click', runAutomaticCuration);
+stopCuratingButton.addEventListener('click', () => {
+  stopAutoCuration = true;
+  setAutomationStatus('Stop aangevraagd; de huidige soort wordt eerst afgerond.');
+});
 searchButton.addEventListener('click', async () => {
   if (!catalogReady()) return;
   const task = getTask();
@@ -463,7 +675,8 @@ searchButton.addEventListener('click', async () => {
     const known = new Set(candidates.map(candidate => candidate.id));
     candidates = [...candidates, ...found.filter(candidate => !known.has(candidate.id))];
     const strongMatches = found.filter(candidate => candidate.level === 'Sterke match').length;
-    searchStatus.textContent = `${found.length} soortmatch-kandidaten gevonden (${strongMatches} met naam in beschrijving of categorie); controleer de foto's en selecteer er 3 tot 5.`;
+    const added = preselectCandidates(task);
+    searchStatus.textContent = `${found.length} soortmatch-kandidaten gevonden (${strongMatches} met naam in beschrijving of categorie). ${added ? `${added} sterke match(es) voorgeselecteerd` : 'Geen extra sterke matches voorgeselecteerd'}; controleer afbeeldingen, maker en licentie. Dit is nog geen goedkeuring.`;
     renderCandidates();
   } catch (error) {
     searchStatus.textContent = `Zoeken mislukt: ${error.message}`;
