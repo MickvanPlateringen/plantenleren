@@ -30,6 +30,14 @@ const familyByGenus = {
   Phocoena: 'Phocoenidae', Halichoerus: 'Phocidae', Phoca: 'Phocidae',
   Balaenoptera: 'Balaenopteridae', Megaptera: 'Balaenopteridae',
   Lagenorhynchus: 'Delphinidae', Tursiops: 'Delphinidae',
+  Humulus: 'Cannabaceae', Chenopodium: 'Amaranthaceae', Urtica: 'Urticaceae',
+  Atriplex: 'Amaranthaceae', Euphorbia: 'Euphorbiaceae', Hedera: 'Araliaceae',
+  Plantago: 'Plantaginaceae', Matricaria: 'Asteraceae', Allium: 'Amaryllidaceae',
+  Neottia: 'Orchidaceae', Acorus: 'Acoraceae', Sparganium: 'Typhaceae',
+  Eryngium: 'Apiaceae', Galium: 'Rubiaceae', Reynoutria: 'Polygonaceae',
+  Stellaria: 'Caryophyllaceae', Cerastium: 'Caryophyllaceae', Spergula: 'Caryophyllaceae',
+  Silene: 'Caryophyllaceae', Anemone: 'Ranunculaceae', Nymphaea: 'Nymphaeaceae',
+  Ranunculus: 'Ranunculaceae',
   Cyprinus: 'Cyprinidae', Rutilus: 'Cyprinidae', Abramis: 'Cyprinidae',
   Tinca: 'Tincidae', Esox: 'Esocidae', Perca: 'Percidae',
   Anguilla: 'Anguillidae', Gasterosteus: 'Gasterosteidae',
@@ -64,8 +72,10 @@ const bodyGroupByGenus = {
   Sus: 'large land mammals', Canis: 'large land mammals', Vulpes: 'large land mammals',
   Nyctereutes: 'large land mammals', Felis: 'large land mammals', Lynx: 'large land mammals'
 };
-const XP_PER_CORRECT_ANSWER = 10;
+const XP_FIRST_PRACTICE_ROUND_PER_CORRECT_ANSWER = 2;
+const XP_FOLLOWING_PRACTICE_ROUNDS_PER_CORRECT_ANSWER = 1;
 const XP_PER_SET_UNLOCK = 100;
+const COMMONS_API_URL = 'https://commons.wikimedia.org/w/api.php';
 let mode = 'all';
 let gameMode = null;
 let deck = [];
@@ -137,6 +147,10 @@ const shuffle = items => {
   return shuffled;
 };
 
+function metadataText(value = '') {
+  return new DOMParser().parseFromString(value, 'text/html').body.textContent.trim();
+}
+
 function getPhotoTraits(photo) {
   const text = `${photo.file || ''} ${photo.description || ''} ${(photo.categories || []).join(' ')}`
     .replace(/_/g, ' ')
@@ -187,23 +201,90 @@ async function getPhotoPool(item) {
   if (photoPools.has(item.id)) return photoPools.get(item.id);
   const catalog = await loadApprovedPhotoCatalog();
   const record = catalog[item.id];
-  if (!record?.photos?.length) {
-    throw new Error(`Voor ${item.name} zijn nog geen goedgekeurde foto's. Open photo-review.html om ze te beoordelen.`);
-  }
+  let photos = (record?.photos || [])
+    .map(photo => ({ ...photo, url: photo.path }))
+    .filter(photo => photo.url)
+    .slice(0, 5);
 
-  const photos = record.photos.map(photo => ({ ...photo, url: photo.path }));
-  if (photos.length < 3 || photos.length > 5) {
-    throw new Error(`De gecontroleerde catalogus moet voor ${item.name} drie tot vijf foto's bevatten.`);
+  if (!photos.length) {
+    photos = (item.photos || []).filter(photo => photo.url).slice(0, 5);
+  }
+  if (!photos.length) {
+    const searchTerms = [...new Set([item.latin, ...(item.photoSearchTerms || []), item.name].filter(Boolean))];
+    for (const searchTerm of searchTerms) {
+      photos = await fetchCommonsPhotos(item, false, searchTerm);
+      if (photos.length) break;
+    }
+    if (!photos.length && item.commonsName) {
+      photos = await fetchCommonsPhotos(item, false, item.commonsName);
+      if (!photos.length) photos = await fetchCommonsPhotos(item, true, item.commonsName);
+    }
+  }
+  if (!photos.length) {
+    throw new Error(`Er is geen bruikbare foto gevonden voor ${item.name}.`);
   }
 
   photoPools.set(item.id, photos);
   return photos;
 }
 
+async function fetchCommonsPhotos(item, fromCategory = false, searchTerm = item.latin) {
+  const params = new URLSearchParams({
+    action: 'query',
+    generator: fromCategory ? 'categorymembers' : 'search',
+    prop: 'imageinfo',
+    iiprop: 'url|mime|extmetadata',
+    iiurlwidth: '1400',
+    format: 'json',
+    origin: '*'
+  });
+  if (fromCategory) {
+    params.set('gcmtitle', `Category:${searchTerm}`);
+    params.set('gcmnamespace', '6');
+    params.set('gcmlimit', '50');
+  } else {
+    params.set('gsrsearch', `intitle:"${searchTerm}"`);
+    params.set('gsrnamespace', '6');
+    params.set('gsrlimit', '50');
+  }
+  const response = await fetch(`${COMMONS_API_URL}?${params}`);
+  if (!response.ok) throw new Error(`Wikimedia Commons gaf HTTP ${response.status}.`);
+
+  const result = await response.json();
+  if (result.error) throw new Error(result.error.info || 'Wikimedia Commons gaf een fout.');
+
+  return Object.values(result.query?.pages || {}).flatMap(page => {
+    const info = page.imageinfo && page.imageinfo[0];
+    if (!info) return [];
+    const isImage = info.mime?.startsWith('image/') && info.mime !== 'image/svg+xml';
+    const metadata = info.extmetadata || {};
+    const description = metadataText(metadata.ImageDescription?.value);
+    const categories = (metadata.Categories?.value || '').split('|').filter(Boolean);
+    const details = `${page.title} ${description} ${categories.join(' ')}`;
+    const isAnatomicalDrawing = item.isMushroom
+      && /\b(anatomy|anatomical|cross[- ]section|longitudinal section|structure)\b/i.test(details);
+    const isUnwantedImage = /\b(skeleton|skull|stamp|engraving|painting|fossil|taxidermy|skin|pelt|specimen|mounted|mount)\b/i.test(details)
+      || (!item.isMushroom && /\bdead\b/i.test(details))
+      || (/\b(illustration|drawing|diagram)\b/i.test(details) && !isAnatomicalDrawing)
+      || (item.isMushroom && /\b(spore|spores|spore print|microscop(?:e|ic|ical|y)|micrograph|scanning electron|SEM)\b/i.test(details));
+    if (!isImage || isUnwantedImage || !(info.thumburl || info.url)) return [];
+
+    return [{
+      file: page.title.replace(/^File:/, ''),
+      url: info.thumburl || info.url,
+      source: info.descriptionurl,
+      creator: metadataText(metadata.Artist?.value) || 'Wikimedia Commons',
+      license: metadataText(metadata.LicenseShortName?.value) || 'Licentie op bronpagina',
+      description,
+      categories
+    }];
+  });
+}
+
 async function selectPhotos(item) {
   const pool = await getPhotoPool(item);
   const maxCount = Math.min(5, pool.length);
-  const count = 3 + Math.floor(Math.random() * (maxCount - 2));
+  const count = 1 + Math.floor(Math.random() * maxCount);
   const remaining = shuffle(pool);
   const selected = [];
   const coveredTraits = new Set();
@@ -288,6 +369,19 @@ function answerMarkup(item) {
     ['Zo identificeer je de boom', item.treeDetails.identification],
     ['Mogelijke leeftijd', item.treeDetails.lifespan]
   ].map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('') : '';
+  const plantFields = item.plantDetails ? [
+    ['Hoogte', item.plantDetails.height],
+    ['Levensvorm', item.plantDetails.growthForm],
+    ['Bladeren en stengel', item.plantDetails.leaves],
+    ['Bloeiwijze', item.plantDetails.flower],
+    ['Eetbaarheid', item.plantDetails.edibility],
+    ['Medicinale werking / traditioneel gebruik', item.plantDetails.medicinalUse],
+    ['Historie', item.plantDetails.history],
+    ['Leefgebied', item.plantDetails.habitat],
+    ['Bloeitijd', item.plantDetails.flowering],
+    ['Verspreiding', item.plantDetails.distribution],
+    ['Lijkt op', item.plantDetails.lookalikes]
+  ].map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('') : '';
   const safetyNotice = item.edibility
     ? '<p class="safety-notice">Alleen bedoeld om soorten te leren herkennen. Eet nooit een wilde paddenstoel op basis van deze kaart of een foto; laat determinatie door een deskundige controleren.</p>'
     : '';
@@ -297,14 +391,14 @@ function answerMarkup(item) {
     <div class="actions" id="ratingActions" style="display:none"><button class="btn wrong-button" onclick="rate(false)">✕ Nog oefenen</button><button class="btn good" onclick="rate(true)">✓ Wist ik</button></div>
     <div class="learning-notes">
       <section class="learning-section">
-        <h3>${item.isTree ? 'Herkenning en determinatie' : 'Herkenningskenmerken'}</h3>
+        <h3>${item.isTree || item.isPlant ? 'Herkenning en determinatie' : 'Herkenningskenmerken'}</h3>
         <ul>${features}</ul>
       </section>
       <section class="learning-section facts-section">
         <h3>Natuurinformatie</h3>
         ${safetyNotice}
         <dl class="species-facts">
-          ${item.treeDetails ? treeFields : `<div><dt>Grootte</dt><dd>${esc(item.size)}</dd></div>
+          ${item.treeDetails ? treeFields : item.plantDetails ? plantFields : `<div><dt>Grootte</dt><dd>${esc(item.size)}</dd></div>
           <div><dt>Hoeveel komen ze voor</dt><dd>${esc(item.abundance)}</dd></div>`}
           <div><dt>Zeldzaamheid</dt><dd>${esc(item.rarity)}</dd></div>
           <div><dt>Wanneer zie je ze</dt><dd>${esc(item.viewing)}</dd></div>
@@ -428,7 +522,7 @@ function answerPractice(choiceIndex) {
 
   const response = document.getElementById('practiceResponse');
   const feedback = isCorrect
-    ? xpSaved ? `Goed gedaan! +${XP_PER_CORRECT_ANSWER} XP` : 'Goed gedaan, maar XP kon niet lokaal worden opgeslagen.'
+    ? xpSaved ? `Goed gedaan! +${xpPerPracticeCorrectAnswer()} XP` : 'Goed gedaan, maar XP kon niet lokaal worden opgeslagen.'
     : `Het juiste antwoord is ${esc(item.name)}.`;
   response.innerHTML = `<p class="practice-feedback">${feedback}</p><button class="btn primary practice-next" onclick="nextPracticeQuestion()">${practiceCardIndex + 1 === practiceDeck.length ? 'Bekijk ronde' : 'Volgende vraag'}</button>`;
   updateUI();
@@ -437,6 +531,12 @@ function answerPractice(choiceIndex) {
 function nextPracticeQuestion() {
   practiceCardIndex++;
   renderPracticeCard();
+}
+
+function xpPerPracticeCorrectAnswer() {
+  return practiceRound === 1
+    ? XP_FIRST_PRACTICE_ROUND_PER_CORRECT_ANSWER
+    : XP_FOLLOWING_PRACTICE_ROUNDS_PER_CORRECT_ANSWER;
 }
 
 function finishPracticeRound() {
@@ -463,7 +563,7 @@ function recordLearningAnswer(item, isCorrect) {
   progress.last_seen = progress.updated_at = new Date().toISOString();
   if (isCorrect) {
     progress.correct++;
-    if (gameMode === 'practice') xpSaved = awardExperience(XP_PER_CORRECT_ANSWER);
+    if (gameMode === 'practice') xpSaved = awardExperience(xpPerPracticeCorrectAnswer());
     streak++;
     bestStreak = Math.max(bestStreak, streak);
   } else {
@@ -521,8 +621,7 @@ function showPhotoError(error, item) {
   image.classList.remove('ready');
   image.removeAttribute('src');
   loader.style.display = '';
-  const requirement = "Minimaal 3 goedgekeurde foto's";
-  loader.textContent = `${requirement} konden niet worden geladen: ${reason}`;
+  loader.textContent = `Er kon geen foto worden geladen: ${reason}`;
   document.getElementById('photoCounter').textContent = '0 / 0';
   document.getElementById('photoAttribution').textContent = 'Foto niet beschikbaar';
   document.getElementById('photoSource').removeAttribute('href');

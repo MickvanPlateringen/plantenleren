@@ -26,7 +26,7 @@ De site is een PWA en kan via HTTPS in een moderne browser aan het startscherm w
 - `photo-review.html` en `js/photo-review.js`: kandidaten bekijken en goedgekeurde foto's lokaal beheren
 - `data/approved-photos.json`: catalogus met gecontroleerde foto's, bronvermelding en licentie
 - `js/supabase.js`: account- en synchronisatiecode
-- `data/mammals.js`, `data/herpetofauna.js`, `data/fish.js`, `data/mushrooms.js`, `data/mushrooms-extra.js`, `data/trees.js` en `data/trees-extra.js`: soorten per diergroep, inclusief natuurinformatie en foto's
+- `data/mammals.js`, `data/herpetofauna.js`, `data/fish.js`, `data/mushrooms.js`, `data/mushrooms-extra.js`, `data/trees.js`, `data/trees-extra.js` en `data/plants*.js`: soorten per soortgroep, inclusief natuurinformatie en foto's
 - `data/species-sets.js`: gedeelde setindeling voor de app en fotoreviewtool
 
 ## Oefenstanden
@@ -37,21 +37,21 @@ De startpagina biedt twee keuzes. In de flashcardmodus zijn alle bestaande soort
 
 Na het onthullen van een kaart toont de app per soort herkenningskenmerken en natuurinformatie zoals grootte, voorkomen, zeldzaamheid, zichtmoment, rol in het ecosysteem en bijzondere verhalen.
 
-De setkiezer bevat Zoogdieren 1 (15 soorten), Zoogdieren 2 (25 soorten), Zoogdieren 3 & vissen 1 (18 soorten), Reptielen & amfibieën 1 (17 soorten), Paddenstoelen 1 (13 soorten), Paddenstoelen 2 (16 soorten), Paddenstoelen 3 (21 soorten) en Bomen 1 (31 soorten), Bomen 2 (28), Bomen 3 (25), Bomen 4 (26), Bomen 5 (22) en Bomen 6 (28). De gecombineerde zoogdieren- en vissenset behoudt de bestaande Zoogdieren 3-set-ID; leerresultaten blijven daardoor gekoppeld aan dezelfde soorten. De herpetofauna-set bevat zowel reptielen als amfibieën. De gewone moeilijkheidsstand blijft binnen de geselecteerde set.
+De setkiezer bevat Zoogdieren 1 (15 soorten), Zoogdieren 2 (25 soorten), Zoogdieren 3 & vissen 1 (18 soorten), Reptielen & amfibieën 1 (17 soorten), Paddenstoelen 1 (13 soorten), Paddenstoelen 2 (16 soorten), Paddenstoelen 3 (21 soorten), Bomen 1 (31 soorten), Bomen 2 (28), Bomen 3 (25), Bomen 4 (26), Bomen 5 (22), Bomen 6 (28), Planten 1 (23), Planten 2 (40), Planten 3 (46), Planten 4 (36) en Planten 5 (27 soorten). De gecombineerde zoogdieren- en vissenset behoudt de bestaande Zoogdieren 3-set-ID; leerresultaten blijven daardoor gekoppeld aan dezelfde soorten. De herpetofauna-set bevat zowel reptielen als amfibieën. Plantkaarten tonen onder meer hoogte, eetbaarheid, traditionele medicinale toepassingen, historie, groeivorm, bloei en leefgebied.
 
-Per soort kiest de fotoviewer willekeurig 3 tot en met 5 gecontroleerde foto's. Voor bomen zijn geen aparte fotocategorieën of onderdelen verplicht. De app laadt uitsluitend foto's uit de lokale goedgekeurde catalogus; ze worden niet tijdens het spelen van internet opgehaald. Sporen- en microscoopbeelden kunnen tijdens de beoordeling worden afgewezen.
+Per soort toont de fotoviewer willekeurig 1 tot en met 5 foto's. Goedgekeurde lokale foto's worden gebruikt als die beschikbaar zijn; anders zoekt de app tijdens het spelen automatisch op Wikimedia Commons. Hiervoor is een internetverbinding nodig. Sporen- en microscoopbeelden worden voor paddenstoelen uitgesloten.
 
 Paddenstoelenkaarten tonen ook kenmerkende herkenningspunten, historie/naamgeving, eetbaarheid/giftigheid, groeiplaats, seizoen, sporenprint en mogelijke verwisselingen. Deze informatie is uitsluitend bedoeld voor educatie en herkenning, nooit als advies om wilde paddenstoelen te eten. Determinatie op basis van een foto is onveilig.
 
-Bomenkaarten kunnen drie tot vijf lokaal opgeslagen foto's tonen, zonder verplichte categorie-indeling. De kaarten geven per soort onder meer hoogte, kroonbreedte, schors, bloeitijd, verspreiding, mogelijke verwisselingen, eetbaarheid en bereiding, historische betekenis en maximale leeftijd. Eet geen schors of onbekende boomdelen; eetbaarheid en bereiding zijn alleen informatief en vragen om zekere determinatie.
+Bomenkaarten kunnen 1 tot en met 5 foto's tonen, zonder verplichte categorie-indeling. De kaarten geven per soort onder meer hoogte, kroonbreedte, schors, bloeitijd, verspreiding, mogelijke verwisselingen, eetbaarheid en bereiding, historische betekenis en maximale leeftijd. Eet geen schors of onbekende boomdelen; eetbaarheid en bereiding zijn alleen informatief en vragen om zekere determinatie.
 
 ### Foto’s lokaal beheren
 
-Start de app via `http://localhost` of HTTPS en open **Fotobeheer** vanaf de startpagina. Kies met **Kies projectmap** de repository-root (de map met `index.html`). **Automatisch verzamelen en opslaan** doorzoekt de soorten die nog geen complete set hebben en bewaart drie Commons-afbeeldingen per soort met een exacte wetenschappelijke naam-match in categorie of beschrijving en beschikbare maker- en licentiegegevens. Voltooide soorten worden overgeslagen; twijfelgevallen of soorten met minder dan drie geschikte kandidaten worden niet opgeslagen. Je kunt het proces na de huidige soort stoppen en later opnieuw starten.
+Fotobeheer is optioneel en is rechtstreeks beschikbaar via `photo-review.html`. Kies met **Kies projectmap** de repository-root (de map met `index.html`). **Automatisch verzamelen en opslaan** doorzoekt de soorten die nog geen complete set hebben en bewaart drie Commons-afbeeldingen per soort met een exacte wetenschappelijke naam-match in categorie of beschrijving en beschikbare maker- en licentiegegevens. Voltooide soorten worden overgeslagen; twijfelgevallen of soorten met minder dan drie geschikte kandidaten worden niet opgeslagen. Je kunt het proces na de huidige soort stoppen en later opnieuw starten.
 
 Voor dieren past de tool ook een metadatafilter toe voor termen rond schedels, skeletten, kadavers en taxidermie, gevolgd door lokale beeldclassificatie met CLIP via Transformers.js. De Transformers.js-module en het model worden van esm.sh en Hugging Face geladen; het model wordt in de browsercache bewaard. De Commons-afbeeldingen worden in de browser beoordeeld en niet naar een AI-dienst geüpload. Een foto wordt alleen meegenomen als de modelscore voor een levend dier minstens 0,55 is en minstens 0,20 hoger ligt dan de beste score voor een dood dier, skelet of taxidermie. Dit is een conservatieve automatische schatting, geen garantie; controleer steekproefsgewijs afbeeldingen en licenties.
 
-Afbeeldingen worden als WebP in `assets/approved-photos/` opgeslagen en `data/approved-photos.json` wordt bijgewerkt. De app gebruikt daarna alleen deze goedgekeurde lokale bestanden. De mapkiezer vereist een moderne Chromium-browser en een veilige context zoals localhost of HTTPS.
+Afbeeldingen worden als WebP in `assets/approved-photos/` opgeslagen en `data/approved-photos.json` wordt bijgewerkt. De app gebruikt deze bestanden wanneer ze beschikbaar zijn en haalt anders tijdens het spelen foto's op bij Wikimedia Commons. De mapkiezer vereist een moderne Chromium-browser en een veilige context zoals localhost of HTTPS.
 
 De catalogus bevat per afbeelding de oorspronkelijke Commons-bestandsnaam, bron, maker, licentie, licentielink en lokaal bestandspad. Controleer altijd de licentievoorwaarden voordat je goedkeurt.
 

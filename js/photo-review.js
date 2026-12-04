@@ -312,7 +312,7 @@ async function getAutomaticCandidates(task) {
 }
 
 function isAnimal(item) {
-  return !item.isMushroom && !item.isTree;
+  return !item.isMushroom && !item.isTree && !item.isPlant;
 }
 
 async function selectAutomaticPhotos(task, classifier) {
