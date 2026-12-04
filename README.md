@@ -33,6 +33,10 @@ De site is een PWA en kan via HTTPS in een moderne browser aan het startscherm w
 
 De startpagina biedt twee keuzes. In de flashcardmodus zijn alle bestaande soortensets beschikbaar. De gamemodus gebruikt meerkeuzevragen uit de gekozen set; nog niet vrijgespeelde sets zijn vergrendeld. Een ronde bevat 25 vragen en biedt keuze uit vier of zes antwoorden. Afleiders komen uit dezelfde set en krijgen waar mogelijk soorten uit hetzelfde geslacht of dezelfde familie. Foute vragen keren terug in volgende rondes totdat ze goed zijn beantwoord.
 
+## v0.6
+
+De hoofdmodule wordt al tijdens het inlezen van de HTML gepreload, zodat de browser eerder kan beginnen met het laden van de app en de bijbehorende modules. De serviceworker-cache is vernieuwd zodat bestaande installaties de bijgewerkte app-shell ophalen.
+
 ## v0.5
 
 Na het onthullen van een kaart toont de app per soort herkenningskenmerken en natuurinformatie zoals grootte, voorkomen, zeldzaamheid, zichtmoment, rol in het ecosysteem en bijzondere verhalen.
