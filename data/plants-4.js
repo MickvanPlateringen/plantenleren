@@ -382,7 +382,7 @@ export const plantSet4 = {
       flowering: 'April-juni.',
       distribution: 'Plaatselijk in het westen, midden en noordoosten.',
       rarity: 'Vrij algemeen in geschikte streken.',
-      lookalikes: 'Avondkoekoeksbloem bloeit vooral 's avonds wit en ruikt sterk.',
+      lookalikes: 'Avondkoekoeksbloem bloeit vooral in de avonduren wit en ruikt sterk.',
       ecosystemRole: 'Vroege nectarbron en leefgebied voor rupsen en bestuivers.',
       fact: 'Deze soort is tweehuisig: mannelijke en vrouwelijke bloemen zitten op verschillende planten.',
       history: 'Dagkoekoeksbloem is van oudsher een vertrouwde soort van bosranden en vochtige bermen.',

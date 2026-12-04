@@ -1053,7 +1053,7 @@ export const plantSet3 = {
       ecosystemRole: 'Biedt beschutting voor vogels en insecten en groeit als oeverfilter.',
       fact: 'De rijpe kolven breken open in miljoenen windverspreide zaden.',
       story: 'De bruine kolven staan soms als vanzelf omhoog uit stilstaand water.',
-      history: 'Lisdoddebladeren werden traditioneel gevlochten tot matten en manden.'
+      history: 'Lisdoddebladeren werden traditioneel gevlochten tot matten en manden.',
       edibility: 'Jonge scheuten, wortelstokken en stuifmeel worden traditioneel gebruikt, maar alleen met veilige waterkwaliteit en exacte soortdeterminatie.',
       medicinalUse: 'Historisch bij wond- en bloedingstoepassing genoemd; geen goed onderbouwd medicijn.'
     }, [
