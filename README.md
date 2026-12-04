@@ -19,7 +19,7 @@ Open daarna `http://localhost:8000`. Een HTTP-server voorkomt problemen met het 
 - `js/app.js`: spel, kaarten en fotoviewer
 - `js/progress.js`: lokale leerstatus
 - `js/supabase.js`: account- en synchronisatiecode
-- `data/mammals.js`, `data/herpetofauna.js`, `data/fish.js`, `data/mushrooms.js`, `data/trees.js` en `data/trees-extra.js`: soorten per diergroep, inclusief natuurinformatie en foto's
+- `data/mammals.js`, `data/herpetofauna.js`, `data/fish.js`, `data/mushrooms.js`, `data/mushrooms-extra.js`, `data/trees.js` en `data/trees-extra.js`: soorten per diergroep, inclusief natuurinformatie en foto's
 
 ## Oefenstanden
 
@@ -29,9 +29,9 @@ Naast de bestaande kaartmodus is er een meerkeuzestand met 25 vragen per eerste 
 
 Na het onthullen van een kaart toont de app per soort herkenningskenmerken en natuurinformatie zoals grootte, voorkomen, zeldzaamheid, zichtmoment, rol in het ecosysteem en bijzondere verhalen.
 
-De setkiezer bevat Zoogdieren 1 (15 soorten), Zoogdieren 2 (25 soorten), Zoogdieren 3 & vissen 1 (18 soorten), Reptielen & amfibieën 1 (17 soorten), Paddenstoelen 1 (13 soorten) en Bomen 1 (31 soorten), Bomen 2 (28), Bomen 3 (25), Bomen 4 (26), Bomen 5 (22) en Bomen 6 (28). De gecombineerde zoogdieren- en vissenset behoudt de bestaande Zoogdieren 3-set-ID; leerresultaten blijven daardoor gekoppeld aan dezelfde soorten. De herpetofauna-set bevat zowel reptielen als amfibieën. De gewone moeilijkheidsstand blijft binnen de geselecteerde set.
+De setkiezer bevat Zoogdieren 1 (15 soorten), Zoogdieren 2 (25 soorten), Zoogdieren 3 & vissen 1 (18 soorten), Reptielen & amfibieën 1 (17 soorten), Paddenstoelen 1 (13 soorten), Paddenstoelen 2 (16 soorten), Paddenstoelen 3 (21 soorten) en Bomen 1 (31 soorten), Bomen 2 (28), Bomen 3 (25), Bomen 4 (26), Bomen 5 (22) en Bomen 6 (28). De gecombineerde zoogdieren- en vissenset behoudt de bestaande Zoogdieren 3-set-ID; leerresultaten blijven daardoor gekoppeld aan dezelfde soorten. De herpetofauna-set bevat zowel reptielen als amfibieën. De gewone moeilijkheidsstand blijft binnen de geselecteerde set.
 
-Per soort kiest de fotoviewer willekeurig 2 tot en met 5 foto's. Bomen tonen steeds drie afzonderlijke foto's: de boom, het blad en de vrucht, bes, zaad of kegel. Waar Wikimedia Commons dit vermeldt, probeert de selectie variatie in geslacht, leeftijd en aanzicht mee te nemen en toont zij die kenmerken bij de foto. Als er lokaal minder dan twee foto's zijn, vult de app de fotopool aan via Wikimedia Commons en toont de bron en licentie. Hiervoor is een internetverbinding nodig; de nieuwe sets gebruiken Wikimedia Commons voor hun foto's.
+Per soort kiest de fotoviewer willekeurig 2 tot en met 5 verschillende foto's. Bomen tonen steeds drie afzonderlijke foto's: de boom, het blad en de vrucht, bes, zaad of kegel. Waar Wikimedia Commons dit vermeldt, probeert de selectie variatie in geslacht, leeftijd en aanzicht mee te nemen en toont zij die kenmerken bij de foto. Als er lokaal minder dan twee foto's zijn, vult de app de fotopool aan via Wikimedia Commons en toont de bron en licentie. Sporen- en microscoopbeelden worden voor paddenstoelen uitgesloten; anatomische tekeningen kunnen wel worden gebruikt. Hiervoor is een internetverbinding nodig; de nieuwe sets gebruiken Wikimedia Commons voor hun foto's.
 
 Paddenstoelenkaarten tonen ook kenmerkende herkenningspunten, historie/naamgeving, eetbaarheid/giftigheid, groeiplaats, seizoen, sporenprint en mogelijke verwisselingen. Deze informatie is uitsluitend bedoeld voor educatie en herkenning, nooit als advies om wilde paddenstoelen te eten. Determinatie op basis van een foto is onveilig.
 

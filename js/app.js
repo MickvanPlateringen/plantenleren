@@ -2,6 +2,7 @@ import { mammalSets } from '../data/mammals.js';
 import { herpetofaunaSet } from '../data/herpetofauna.js';
 import { fishSet } from '../data/fish.js';
 import { mushroomSet } from '../data/mushrooms.js';
+import { additionalMushroomSets } from '../data/mushrooms-extra.js';
 import { treeSet } from '../data/trees.js';
 import { additionalTreeSets } from '../data/trees-extra.js';
 import { difficulty, learning, saveProgress } from './progress.js';
@@ -24,10 +25,14 @@ const mammals3WithFish = {
   species: [...mammalSets[2].species, ...fishSet.species]
 };
 const treeSets = [treeSet, ...additionalTreeSets];
-const speciesSets = [...mammalSets.slice(0, 2), mammals3WithFish, herpetofaunaSet, mushroomSet, ...treeSets];
+const mushroomSets = [mushroomSet, ...additionalMushroomSets].map(set => ({
+  ...set,
+  species: set.species.map(item => ({ ...item, isMushroom: true }))
+}));
+const speciesSets = [...mammalSets.slice(0, 2), mammals3WithFish, herpetofaunaSet, ...mushroomSets, ...treeSets];
 const practiceCategories = {
   mammals: { name: 'Zoogdieren', species: mammalSets.flatMap(set => set.species) },
-  mushrooms: { name: 'Paddenstoelen', species: mushroomSet.species },
+  mushrooms: { name: 'Paddenstoelen', species: mushroomSets.flatMap(set => set.species) },
   trees: { name: 'Bomen', species: treeSets.flatMap(set => set.species) },
   other: { name: 'Overig', species: [...herpetofaunaSet.species, ...fishSet.species] }
 };
@@ -57,10 +62,22 @@ const familyByGenus = {
   Triturus: 'Salamandridae', Salamandra: 'Salamandridae',
   Ichthyosaura: 'Salamandridae', Lissotriton: 'Salamandridae',
   Psathyrella: 'Psathyrellaceae', Coprinellus: 'Psathyrellaceae', Lacrymaria: 'Psathyrellaceae',
+  Coprinopsis: 'Psathyrellaceae',
   Coprinus: 'Agaricaceae', Macrolepiota: 'Agaricaceae', Marasmius: 'Marasmiaceae',
   Mycena: 'Mycenaceae', Lactarius: 'Russulaceae', Paxillus: 'Paxillaceae',
-  Lepista: 'Tricholomataceae', Hebeloma: 'Hymenogastraceae',
-  Pluteus: 'Pluteaceae', Rhodocollybia: 'Marasmiaceae'
+  Lepista: 'Tricholomataceae', Hebeloma: 'Hymenogastraceae', Gymnopilus: 'Hymenogastraceae',
+  Flammulina: 'Physalacriaceae', Laccaria: 'Hydnangiaceae', Amanita: 'Amanitaceae',
+  Clitocybe: 'Clitocybaceae', Volvopluteus: 'Pluteaceae', Pluteus: 'Pluteaceae',
+  Rhodocollybia: 'Marasmiaceae', Polyporus: 'Polyporaceae', Cerioporus: 'Polyporaceae',
+  Boletus: 'Boletaceae', Imleria: 'Boletaceae', Xylaria: 'Xylariaceae',
+  Trametes: 'Polyporaceae', Stereum: 'Stereaceae', Fomitopsis: 'Fomitopsidaceae',
+  Daedaleopsis: 'Polyporaceae', Fomes: 'Fomitopsidaceae', Ganoderma: 'Ganodermataceae',
+  Bjerkandera: 'Meruliaceae', Laetiporus: 'Laetiporaceae',
+  Schizophyllum: 'Schizophyllaceae', Auricularia: 'Auriculariaceae',
+  Pleurotus: 'Pleurotaceae', Lycoperdon: 'Agaricaceae', Calvatia: 'Agaricaceae',
+  Meripilus: 'Meripilaceae', Geastrum: 'Geastraceae', Scleroderma: 'Sclerodermataceae',
+  Calocera: 'Dacrymycetaceae', Helvella: 'Helvellaceae', Aleuria: 'Pyronemataceae',
+  Phallus: 'Phallaceae'
 };
 const visualGroupByGenus = {
   Cervus: 'hoofed mammals', Dama: 'hoofed mammals', Capreolus: 'hoofed mammals', Sus: 'hoofed mammals'
@@ -212,7 +229,12 @@ async function fetchCommonsPhotos(item, fromCategory = false, searchTerm = item.
     const description = metadataText(metadata.ImageDescription?.value);
     const categories = (metadata.Categories?.value || '').split('|').filter(Boolean);
     const details = `${page.title} ${description} ${categories.join(' ')}`;
-    const isUnwantedImage = /\b(skeleton|skull|dead|stamp|illustration|drawing|engraving|painting|fossil|diagram|taxidermy|skin|pelt|specimen|mounted|mount)\b/i.test(details);
+    const isMushroom = item.isMushroom;
+    const isAnatomicalDrawing = isMushroom && /\b(anatomy|anatomical|cross[- ]section|longitudinal section|structure)\b/i.test(details);
+    const isUnwantedImage = /\b(skeleton|skull|stamp|engraving|painting|fossil|taxidermy|skin|pelt|specimen|mounted|mount)\b/i.test(details)
+      || (!isMushroom && /\bdead\b/i.test(details))
+      || (/\b(illustration|drawing|diagram)\b/i.test(details) && !isAnatomicalDrawing)
+      || (isMushroom && /\b(spore|spores|spore print|microscop(?:e|ic|ical|y)|micrograph|scanning electron|SEM)\b/i.test(details));
     if (!isImage || isUnwantedImage || !(info.thumburl || info.url)) return [];
 
     return [{
