@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173c2b">
+  <title>Fotobeheer · Soortenleren</title>
+  <link rel="stylesheet" href="photo-review.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-link" href="index.html">← Terug naar Soortenleren</a>
+    <span>Fotobeheer</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Lokale fotocatalogus</p>
+      <h1>Foto’s controleren</h1>
+      <p>Bekijk een voorselectie van afbeeldingen met een exacte soortnaam-match, kies zelf de juiste foto’s en sla alleen goedgekeurde afbeeldingen op in de projectmap.</p>
+      <div class="notice">Foto’s worden pas onderdeel van de app nadat je ze selecteert en op <strong>Goedkeuren en opslaan</strong> klikt.</div>
+    </section>
+
+    <section class="workspace" aria-label="Fotobeoordeling">
+      <div class="toolbar">
+        <label class="field">
+          <span>Te beoordelen soort</span>
+          <select id="taskSelect"></select>
+        </label>
+        <div class="navigation">
+          <button id="previousTask" type="button">← Vorige</button>
+          <button id="nextTask" type="button">Volgende →</button>
+        </div>
+      </div>
+
+      <div class="task-heading">
+        <div>
+          <p id="setName" class="eyebrow"></p>
+          <h2 id="speciesName"></h2>
+          <p id="latinName" class="latin"></p>
+        </div>
+        <div class="task-progress">
+          <strong id="progressCount">0 / 0</strong>
+          <span>soorten compleet</span>
+        </div>
+      </div>
+      <p id="reviewGuidance" class="group-label"></p>
+
+      <div class="actions">
+        <button id="chooseFolder" class="button secondary" type="button">Kies projectmap…</button>
+        <span id="folderStatus" class="folder-status">Geen projectmap gekozen</span>
+        <button id="searchCandidates" class="button secondary" type="button">Zoek kandidaten op Commons</button>
+      </div>
+      <p id="searchStatus" class="status" aria-live="polite"></p>
+      <div id="candidateList" class="candidate-grid"></div>
+      <div class="save-row">
+        <p id="selectionStatus" class="status" aria-live="polite"></p>
+        <button id="approveSelection" class="button primary" type="button">Goedkeuren en opslaan</button>
+      </div>
+      <p class="legal-note">De voorselectie vereist een exacte wetenschappelijke naam of opgegeven synoniem in de bestandsnaam, beschrijving of Commons-categorie. Controleer de afbeelding zelf, plus maker en licentie, vóór goedkeuring. De bron, maker, licentie en oorspronkelijke bestandsnaam worden bewaard.</p>
+    </section>
+  </main>
+  <script type="module" src="js/photo-review.js"></script>
+</body>
+</html>

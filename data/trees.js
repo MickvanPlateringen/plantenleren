@@ -312,24 +312,6 @@ const treeDetailsById = {
 };
 
 export function createTree(id, name, latin, commonsName, part, features, native = false, photoSearchTerms = []) {
-  const reproductivePattern = {
-    kegel: /\b(cone|cones|strobilus|strobili)\b/i,
-    bes: /\b(female\s+cones?|berries|berry|fruits?|seeds?)\b/i,
-    noot: /\b(nuts?|seeds?)\b/i,
-    vrucht: /\b(fruits?|berries|nuts?|seeds?)\b/i,
-    zaad: /\b(seeds?|fruits?|nuts?)\b/i,
-    zaadrok: /\b(arils?|seeds?)\b/i,
-    samara: /\b(samaras?|winged\s+seeds?)\b/i
-  }[part];
-  const searchParts = {
-    kegel: ['cones', 'cone'],
-    bes: ['berries', 'berry'],
-    noot: ['nuts', 'nut'],
-    vrucht: ['fruits', 'fruit', 'seeds', 'seed'],
-    zaad: ['seeds', 'seed', 'fruit'],
-    zaadrok: ['aril', 'arils'],
-    samara: ['samaras', 'samara', 'seeds', 'seed']
-  }[part];
   const reproductiveStructure = {
     kegel: 'kegels',
     bes: 'besachtige vruchten',
@@ -347,6 +329,7 @@ export function createTree(id, name, latin, commonsName, part, features, native 
     id,
     name,
     latin,
+    commonsName,
     isTree: true,
     size: 'Hoogte en kroonvorm variëren met leeftijd, groeiplaats en snoei.',
     abundance: nativeText,
@@ -365,24 +348,7 @@ export function createTree(id, name, latin, commonsName, part, features, native 
       }
     } : {}),
     features,
-    photoSearchTerms,
-    photoGroups: [
-      {
-        label: 'Boom',
-        searchTerms: [`${latin} tree`, commonsName],
-        matchPattern: /\b(tree|trees|trunk|bark)\b/i
-      },
-      {
-        label: 'Blad',
-        searchTerms: ['needles', 'leaves', 'leaf'].flatMap(term => [`${latin} ${term}`, `${commonsName} ${term}`]),
-        matchPattern: /\b(needle|needles|leaf|leaves|foliage)\b/i
-      },
-      {
-        label: part[0].toUpperCase() + part.slice(1),
-        searchTerms: searchParts.flatMap(term => [`${latin} ${term}`, `${commonsName} ${term}`]),
-        matchPattern: reproductivePattern
-      }
-    ]
+    photoSearchTerms
   };
 }
 

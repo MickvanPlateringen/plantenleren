@@ -16,23 +16,43 @@
         <span class="version">v0.5</span>
       </div>
       <div class="header-actions">
+        <button class="small home-button" id="homeButton" onclick="showHome()" hidden>Startpagina</button>
         <div class="pill optional">🔎 <b id="activeSetName">Zoogdieren 1</b></div>
-        <div class="pill">🔥 <b id="streak">0</b></div>
+        <div class="pill" id="headerXpPill" hidden>✨ <b id="headerXp">0 XP</b></div>
+        <div class="pill" id="headerStreakPill" hidden>🔥 <b id="streak">0</b></div>
         <button class="icon-button" onclick="openAccount()">👤</button>
       </div>
     </header>
     <div class="progress"><div id="progressBar"></div></div>
-    <main class="layout">
+    <main>
+      <section class="start-screen" id="startScreen">
+        <div class="start-intro">
+          <div class="eyebrow">Soortenleren</div>
+          <h1>Hoe wil je leren?</h1>
+          <p>Kies voor vrij oefenen met alle kaarten, of speel de game en ontgrendel sets met XP.</p>
+        </div>
+        <div class="mode-options">
+          <button class="mode-card" onclick="openMode('flashcards')">
+            <span class="mode-icon">🗂️</span>
+            <span class="mode-title">Flashcardmodus</span>
+            <span class="mode-description">Alle soortensets zijn beschikbaar. Oefen op je eigen tempo.</span>
+            <span class="mode-action">Bekijk alle kaarten →</span>
+          </button>
+          <button class="mode-card game-mode-card" onclick="openMode('game')">
+            <span class="mode-icon">🎮</span>
+            <span class="mode-title">Gamemodus</span>
+            <span class="mode-description">Beantwoord meerkeuzevragen, verdien XP en speel nieuwe sets vrij.</span>
+            <span class="mode-action"><span id="startGameXp">0 XP</span> · Speel game →</span>
+          </button>
+        </div>
+        <p class="review-link">Foto’s controleren of beheren? <a href="photo-review.html">Open fotobeheer</a>.</p>
+      </section>
+      <div class="layout" id="gameLayout" hidden>
       <section class="card" id="game"></section>
       <aside class="side">
         <section class="panel">
-          <h2>Oefenstand</h2>
-          <div class="tabs game-mode-tabs" role="group" aria-label="Spelmodus">
-            <button class="tab active" id="flashcardsTab" aria-pressed="true" onclick="setGameMode('flashcards')">Kaarten</button>
-            <button class="tab" id="practiceTab" aria-pressed="false" onclick="setGameMode('practice')">Meerkeuze</button>
-          </div>
-          <div id="flashcardSettings">
-            <div class="set-picker" role="group" aria-label="Soortenset">
+          <h2 id="modeSettingsTitle">Instellingen</h2>
+          <div class="set-picker" role="group" aria-label="Soortenset">
               <button class="set-tab active" data-set-id="zoogdieren-1" aria-pressed="true" onclick="setSpeciesSet('zoogdieren-1')">Zoogdieren 1</button>
               <button class="set-tab" data-set-id="zoogdieren-2" aria-pressed="false" onclick="setSpeciesSet('zoogdieren-2')">Zoogdieren 2</button>
               <button class="set-tab" data-set-id="zoogdieren-3" aria-pressed="false" onclick="setSpeciesSet('zoogdieren-3')">Zoogdieren 3 &amp; vissen 1</button>
@@ -46,29 +66,20 @@
               <button class="set-tab" data-set-id="bomen-4" aria-pressed="false" onclick="setSpeciesSet('bomen-4')">Bomen 4</button>
               <button class="set-tab" data-set-id="bomen-5" aria-pressed="false" onclick="setSpeciesSet('bomen-5')">Bomen 5</button>
               <button class="set-tab" data-set-id="bomen-6" aria-pressed="false" onclick="setSpeciesSet('bomen-6')">Bomen 6</button>
-            </div>
+          </div>
+          <div id="flashcardSettings">
             <div class="tabs">
               <button class="tab active" id="allTab" onclick="setMode('all')">Alle soorten</button>
               <button class="tab" id="hardTab" onclick="setMode('hard')">Moeilijk</button>
             </div>
           </div>
           <div id="practiceSettings" hidden>
-            <h3 class="settings-label">Soortgroep</h3>
-            <div class="category-picker" role="group" aria-label="Soortgroep">
-              <button class="category-tab active" data-category-id="mammals" aria-pressed="true" onclick="setPracticeCategory('mammals')">Zoogdieren</button>
-              <button class="category-tab" data-category-id="mushrooms" aria-pressed="false" onclick="setPracticeCategory('mushrooms')">Paddenstoelen</button>
-              <button class="category-tab" data-category-id="trees" aria-pressed="false" onclick="setPracticeCategory('trees')">Bomen</button>
-              <button class="category-tab" data-category-id="plants" aria-pressed="false" disabled>Planten · later</button>
-              <button class="category-tab" data-category-id="insects" aria-pressed="false" disabled>Insecten · later</button>
-              <button class="category-tab" data-category-id="birds" aria-pressed="false" disabled>Vogels · later</button>
-              <button class="category-tab" data-category-id="other" aria-pressed="false" onclick="setPracticeCategory('other')">Overig</button>
-            </div>
             <h3 class="settings-label">Aantal antwoordopties</h3>
             <div class="tabs option-count-picker" role="group" aria-label="Aantal antwoordopties">
               <button class="tab active" data-option-count="4" aria-pressed="true" onclick="setOptionCount(4)">4 opties</button>
               <button class="tab" data-option-count="6" aria-pressed="false" onclick="setOptionCount(6)">6 opties</button>
             </div>
-            <p class="helper">Elke ronde bevat 25 vragen. Foute vragen komen terug in de volgende ronde, tot je ze allemaal goed hebt.</p>
+            <p class="helper">Elke ronde bevat 25 vragen uit de gekozen set. Foute vragen komen terug in de volgende ronde, tot je ze allemaal goed hebt.</p>
           </div>
         </section>
         <section class="panel">
@@ -77,6 +88,16 @@
           <div class="metric"><span>Goed</span><b id="correct">0</b></div>
           <div class="metric"><span>Nog oefenen</span><b id="incorrect">0</b></div>
           <div class="metric"><span>Beste reeks</span><b id="best">0</b></div>
+        </section>
+        <section class="panel" id="progressionPanel">
+          <h2>XP &amp; niveaus</h2>
+          <div class="metric"><span>Niveau</span><b id="levelValue">1</b></div>
+          <div class="metric"><span>Ervaring</span><b id="xpValue">0 XP</b></div>
+          <div class="xp-track" role="progressbar" aria-label="Voortgang naar volgend niveau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="xpProgress"></div>
+          </div>
+          <p class="helper" id="levelHint">Nog 100 XP tot niveau 2.</p>
+          <p class="helper" id="unlockHint"></p>
         </section>
         <section class="panel" id="progressPanel">
           <h2>Voortgang</h2>
@@ -96,6 +117,7 @@
           <p class="sync-status" id="syncStatus">Nog niet gekoppeld aan Supabase.</p>
         </section>
       </aside>
+    </div>
     </main>
   </div>
 

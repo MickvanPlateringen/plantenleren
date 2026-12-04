@@ -1,11 +1,5 @@
-import { mammalSets } from '../data/mammals.js';
-import { herpetofaunaSet } from '../data/herpetofauna.js';
-import { fishSet } from '../data/fish.js';
-import { mushroomSet } from '../data/mushrooms.js';
-import { additionalMushroomSets } from '../data/mushrooms-extra.js';
-import { treeSet } from '../data/trees.js';
-import { additionalTreeSets } from '../data/trees-extra.js';
-import { difficulty, learning, saveProgress } from './progress.js';
+import { speciesSets } from '../data/species-sets.js';
+import { awardExperience, difficulty, learning, progression, saveProgress } from './progress.js';
 import {
   backdropClose,
   closeAccount,
@@ -19,23 +13,6 @@ import {
   updateAccountUI
 } from './supabase.js';
 
-const mammals3WithFish = {
-  ...mammalSets[2],
-  name: 'Zoogdieren 3 & vissen 1',
-  species: [...mammalSets[2].species, ...fishSet.species]
-};
-const treeSets = [treeSet, ...additionalTreeSets];
-const mushroomSets = [mushroomSet, ...additionalMushroomSets].map(set => ({
-  ...set,
-  species: set.species.map(item => ({ ...item, isMushroom: true }))
-}));
-const speciesSets = [...mammalSets.slice(0, 2), mammals3WithFish, herpetofaunaSet, ...mushroomSets, ...treeSets];
-const practiceCategories = {
-  mammals: { name: 'Zoogdieren', species: mammalSets.flatMap(set => set.species) },
-  mushrooms: { name: 'Paddenstoelen', species: mushroomSets.flatMap(set => set.species) },
-  trees: { name: 'Bomen', species: treeSets.flatMap(set => set.species) },
-  other: { name: 'Overig', species: [...herpetofaunaSet.species, ...fishSet.species] }
-};
 const familyByGenus = {
   Cervus: 'Cervidae', Dama: 'Cervidae', Capreolus: 'Cervidae',
   Sus: 'Suidae',
@@ -87,8 +64,10 @@ const bodyGroupByGenus = {
   Sus: 'large land mammals', Canis: 'large land mammals', Vulpes: 'large land mammals',
   Nyctereutes: 'large land mammals', Felis: 'large land mammals', Lynx: 'large land mammals'
 };
+const XP_PER_CORRECT_ANSWER = 10;
+const XP_PER_SET_UNLOCK = 100;
 let mode = 'all';
-let gameMode = 'flashcards';
+let gameMode = null;
 let deck = [];
 let cardIndex = 0;
 let photoIndex = 0;
@@ -100,7 +79,6 @@ let streak = 0;
 let bestStreak = 0;
 let speciesSetId = speciesSets[0].id;
 let species = speciesSets[0].species;
-let practiceCategoryId = 'mammals';
 let optionCount = 4;
 let practiceDeck = [];
 let practiceCardIndex = 0;
@@ -121,10 +99,15 @@ const allTab = document.getElementById('allTab');
 const hardTab = document.getElementById('hardTab');
 const setTabs = [...document.querySelectorAll('.set-tab')];
 const activeSetName = document.getElementById('activeSetName');
-const flashcardsTab = document.getElementById('flashcardsTab');
-const practiceTab = document.getElementById('practiceTab');
 const flashcardSettings = document.getElementById('flashcardSettings');
 const practiceSettings = document.getElementById('practiceSettings');
+const startScreen = document.getElementById('startScreen');
+const gameLayout = document.getElementById('gameLayout');
+const homeButton = document.getElementById('homeButton');
+const headerXpPill = document.getElementById('headerXpPill');
+const headerStreakPill = document.getElementById('headerStreakPill');
+const progressionPanel = document.getElementById('progressionPanel');
+const modeSettingsTitle = document.getElementById('modeSettingsTitle');
 
 const esc = value => {
   const div = document.createElement('div');
@@ -132,7 +115,6 @@ const esc = value => {
   return div.innerHTML;
 };
 
-const imageURL = file => 'https://commons.wikimedia.org/wiki/Special:Redirect/file/' + encodeURIComponent(file) + '?width=1400';
 const sourceURL = file => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file);
 const photoTraitLabels = {
   male: 'mannetje',
@@ -154,16 +136,6 @@ const shuffle = items => {
   }
   return shuffled;
 };
-
-function photoIdentity(photo) {
-  if (photo.file) return photo.file.replace(/_/g, ' ').toLowerCase();
-  if (!photo.url) return '';
-
-  const path = new URL(photo.url).pathname.split('/');
-  const thumbnailIndex = path.indexOf('thumb');
-  const file = thumbnailIndex >= 0 ? path[thumbnailIndex + 3] : path[path.length - 1];
-  return decodeURIComponent(file).replace(/_/g, ' ').toLowerCase();
-}
 
 function getPhotoTraits(photo) {
   const text = `${photo.file || ''} ${photo.description || ''} ${(photo.categories || []).join(' ')}`
@@ -192,127 +164,46 @@ function getPhotoTraits(photo) {
   return [...traits];
 }
 
-function metadataText(value = '') {
-  return new DOMParser().parseFromString(value, 'text/html').body.textContent.trim();
-}
+let approvedPhotoCatalogPromise;
 
-async function fetchCommonsPhotos(item, fromCategory = false, searchTerm = item.latin) {
-  const params = new URLSearchParams({
-    action: 'query',
-    generator: fromCategory ? 'categorymembers' : 'search',
-    prop: 'imageinfo',
-    iiprop: 'url|mime|extmetadata',
-    iiurlwidth: '1400',
-    format: 'json',
-    origin: '*'
-  });
-  if (fromCategory) {
-    params.set('gcmtitle', `Category:${searchTerm}`);
-    params.set('gcmnamespace', '6');
-    params.set('gcmlimit', '50');
-  } else {
-    params.set('gsrsearch', `intitle:"${searchTerm}"`);
-    params.set('gsrnamespace', '6');
-    params.set('gsrlimit', '50');
+async function loadApprovedPhotoCatalog() {
+  if (!approvedPhotoCatalogPromise) {
+    approvedPhotoCatalogPromise = fetch(new URL('../data/approved-photos.json', import.meta.url), { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error(`De gecontroleerde fotocatalogus kon niet worden geladen (HTTP ${response.status}).`);
+        return response.json();
+      })
+      .then(catalog => {
+        if (catalog.version !== 1 || !catalog.species || typeof catalog.species !== 'object') {
+          throw new Error('De gecontroleerde fotocatalogus heeft een ongeldig formaat.');
+        }
+        return catalog.species;
+      });
   }
-  const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
-  if (!response.ok) throw new Error(`Wikimedia Commons gaf HTTP ${response.status}.`);
-
-  const result = await response.json();
-  if (result.error) throw new Error(result.error.info || 'Wikimedia Commons gaf een fout.');
-
-  return Object.values(result.query?.pages || {}).flatMap(page => {
-    const info = page.imageinfo && page.imageinfo[0];
-    if (!info) return [];
-    const isImage = info.mime?.startsWith('image/') && info.mime !== 'image/svg+xml';
-    const metadata = info.extmetadata || {};
-    const description = metadataText(metadata.ImageDescription?.value);
-    const categories = (metadata.Categories?.value || '').split('|').filter(Boolean);
-    const details = `${page.title} ${description} ${categories.join(' ')}`;
-    const isMushroom = item.isMushroom;
-    const isAnatomicalDrawing = isMushroom && /\b(anatomy|anatomical|cross[- ]section|longitudinal section|structure)\b/i.test(details);
-    const isUnwantedImage = /\b(skeleton|skull|stamp|engraving|painting|fossil|taxidermy|skin|pelt|specimen|mounted|mount)\b/i.test(details)
-      || (!isMushroom && /\bdead\b/i.test(details))
-      || (/\b(illustration|drawing|diagram)\b/i.test(details) && !isAnatomicalDrawing)
-      || (isMushroom && /\b(spore|spores|spore print|microscop(?:e|ic|ical|y)|micrograph|scanning electron|SEM)\b/i.test(details));
-    if (!isImage || isUnwantedImage || !(info.thumburl || info.url)) return [];
-
-    return [{
-      file: page.title.replace(/^File:/, ''),
-      url: info.thumburl || info.url,
-      source: info.descriptionurl,
-      creator: metadataText(metadata.Artist?.value) || 'Wikimedia Commons',
-      license: metadataText(metadata.LicenseShortName?.value) || 'Licentie op bronpagina',
-      description,
-      categories
-    }];
-  });
+  return approvedPhotoCatalogPromise;
 }
 
 async function getPhotoPool(item) {
   if (photoPools.has(item.id)) return photoPools.get(item.id);
-
-  if (item.photoGroups) {
-    const groups = await Promise.all(item.photoGroups.map(async group => {
-      for (const searchTerm of group.searchTerms) {
-        const found = await fetchCommonsPhotos(item, false, searchTerm);
-        const matching = found.filter(photo => group.matchPattern.test(
-          `${photo.file} ${photo.description} ${(photo.categories || []).join(' ')}`
-        ));
-        if (matching.length) return matching.map(photo => ({ ...photo, groupLabel: group.label }));
-      }
-      const relatedNames = [...new Set([item.latin, ...(item.photoSearchTerms || [])])];
-      for (const relatedName of relatedNames) {
-        const related = await fetchCommonsPhotos(item, false, relatedName);
-        const matching = related.filter(photo => group.matchPattern.test(
-          `${photo.file} ${photo.description} ${(photo.categories || []).join(' ')}`
-        ));
-        if (matching.length) return matching.map(photo => ({ ...photo, groupLabel: group.label }));
-      }
-      throw new Error(`Geen bruikbare foto gevonden voor ${item.name}: ${group.label}.`);
-    }));
-    const seen = new Set();
-    const selected = groups.map(group => {
-      const photo = group.find(candidate => !seen.has(photoIdentity(candidate)));
-      if (!photo) throw new Error(`De fotogroepen voor ${item.name} bevatten geen drie verschillende foto's.`);
-      seen.add(photoIdentity(photo));
-      return photo;
-    });
-    photoPools.set(item.id, selected);
-    return selected;
+  const catalog = await loadApprovedPhotoCatalog();
+  const record = catalog[item.id];
+  if (!record?.photos?.length) {
+    throw new Error(`Voor ${item.name} zijn nog geen goedgekeurde foto's. Open photo-review.html om ze te beoordelen.`);
   }
 
-  let pool = item.photos.map(photo => ({ ...photo, traits: getPhotoTraits(photo) }));
-  const existing = new Set(pool.map(photoIdentity));
-  const addUniquePhotos = additional => {
-    pool = pool.concat(additional.filter(photo => {
-      const identity = photoIdentity(photo);
-      if (!identity || existing.has(identity)) return false;
-      existing.add(identity);
-      return true;
-    }));
-  };
-  if (pool.length < 2) addUniquePhotos(await fetchCommonsPhotos(item));
-  if (pool.length < 2) addUniquePhotos(await fetchCommonsPhotos(item, true));
-  const alternativeNames = [...(item.photoSearchTerms || []), item.name];
-  for (const searchTerm of alternativeNames) {
-    if (pool.length >= 2) break;
-    addUniquePhotos(await fetchCommonsPhotos(item, false, searchTerm));
-  }
-  if (pool.length < 2) {
-    throw new Error(`Er zijn minder dan twee bruikbare foto's gevonden voor ${item.name}, ook niet via alternatieve namen.`);
+  const photos = record.photos.map(photo => ({ ...photo, url: photo.path }));
+  if (photos.length < 3 || photos.length > 5) {
+    throw new Error(`De gecontroleerde catalogus moet voor ${item.name} drie tot vijf foto's bevatten.`);
   }
 
-  photoPools.set(item.id, pool);
-  return pool;
+  photoPools.set(item.id, photos);
+  return photos;
 }
 
 async function selectPhotos(item) {
-  if (item.photoGroups) return getPhotoPool(item);
-
   const pool = await getPhotoPool(item);
   const maxCount = Math.min(5, pool.length);
-  const count = 2 + Math.floor(Math.random() * (maxCount - 1));
+  const count = 3 + Math.floor(Math.random() * (maxCount - 2));
   const remaining = shuffle(pool);
   const selected = [];
   const coveredTraits = new Set();
@@ -330,6 +221,47 @@ async function selectPhotos(item) {
     remaining.splice(remaining.indexOf(choice), 1);
   }
   return selected;
+}
+
+function setUnlockThreshold(index) {
+  return index * XP_PER_SET_UNLOCK;
+}
+
+function updateSetAvailability() {
+  setTabs.forEach(tab => {
+    const index = speciesSets.findIndex(set => set.id === tab.dataset.setId);
+    const set = speciesSets[index];
+    if (!set) return;
+    const requiredXp = setUnlockThreshold(index);
+    const unlocked = gameMode !== 'practice' || progression.xp >= requiredXp;
+    const active = set.id === speciesSetId;
+    tab.disabled = !unlocked;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-pressed', String(active));
+    tab.textContent = unlocked ? set.name : `🔒 ${set.name} · ${requiredXp} XP`;
+    tab.title = unlocked ? set.name : `Ontgrendelt bij ${requiredXp} XP`;
+    tab.setAttribute('aria-label', tab.title);
+  });
+}
+
+function updateProgressionUI() {
+  const level = Math.floor(progression.xp / XP_PER_SET_UNLOCK) + 1;
+  const levelXp = progression.xp % XP_PER_SET_UNLOCK;
+  const nextLevelXp = XP_PER_SET_UNLOCK - levelXp;
+  const progressBarElement = document.getElementById('xpProgress');
+  document.getElementById('headerXp').textContent = `${progression.xp} XP`;
+  document.getElementById('startGameXp').textContent = `${progression.xp} XP`;
+  document.getElementById('levelValue').textContent = level;
+  document.getElementById('xpValue').textContent = `${progression.xp} XP`;
+  progressBarElement.style.width = `${levelXp}%`;
+  progressBarElement.parentElement.setAttribute('aria-valuenow', levelXp);
+  document.getElementById('levelHint').textContent = `Nog ${nextLevelXp} XP tot niveau ${level + 1}.`;
+
+  const nextSet = speciesSets.find((set, index) => progression.xp < setUnlockThreshold(index));
+  document.getElementById('unlockHint').textContent = nextSet
+    ? `Volgende set: ${nextSet.name} bij ${setUnlockThreshold(speciesSets.indexOf(nextSet))} XP.`
+    : 'Alle sets zijn ontgrendeld!';
+  updateSetAvailability();
 }
 
 function answerMarkup(item) {
@@ -403,7 +335,7 @@ function buildPracticeDeck(items) {
 }
 
 function buildPracticeChoices(item) {
-  const items = practiceCategories[practiceCategoryId].species;
+  const items = species;
   const genus = item.latin.split(' ')[0];
   const family = item.family || familyByGenus[genus];
   const visualGroup = item.visualGroup || visualGroupByGenus[genus];
@@ -433,7 +365,7 @@ function buildPracticeChoices(item) {
 }
 
 function startPractice() {
-  practiceDeck = buildPracticeDeck(practiceCategories[practiceCategoryId].species);
+  practiceDeck = buildPracticeDeck(species);
   practiceRound = 1;
   streak = 0;
   bestStreak = 0;
@@ -462,7 +394,9 @@ function renderPracticeCard() {
   game.innerHTML = `<div class="photo"><img id="animalImage" alt="Foto van een soort"><div class="loader" id="loader"><div class="spinner"></div>Foto laden…</div></div><div class="photo-controls"><button class="photo-arrow" id="previousPhoto" type="button" aria-label="Vorige foto" onclick="changePhoto(-1)">‹</button><span id="photoCounter" aria-live="polite"></span><button class="photo-arrow" id="nextPhoto" type="button" aria-label="Volgende foto" onclick="changePhoto(1)">›</button></div><div class="credit"><span id="photoAttribution"></span><a id="photoSource" target="_blank" rel="noopener">Bron</a></div><div class="content"><div class="eyebrow">Ronde ${practiceRound} · vraag ${practiceCardIndex + 1} van ${practiceDeck.length}</div><div class="question">Welke soort is dit?</div><div class="practice-options">${practiceChoices.map((choice, index) => `<button class="practice-option" data-choice-id="${esc(choice.id)}" onclick="answerPractice(${index})">${esc(choice.name)}</button>`).join('')}</div><div id="practiceResponse" aria-live="polite"></div></div>`;
 
   selectPhotos(item).then(selectedPhotos => {
-    if (request !== photoRequest || item !== practiceDeck[practiceCardIndex]) return;
+    if (request !== photoRequest || item !== practiceDeck[practiceCardIndex]) {
+      return;
+    }
     photos = selectedPhotos;
     showPhoto(item);
   }).catch(error => {
@@ -490,10 +424,13 @@ function answerPractice(choiceIndex) {
     practiceWrong.push(item);
   }
   practiceAnsweredCount++;
-  recordLearningAnswer(item, isCorrect);
+  const xpSaved = recordLearningAnswer(item, isCorrect);
 
   const response = document.getElementById('practiceResponse');
-  response.innerHTML = `<p class="practice-feedback">${isCorrect ? 'Goed gedaan!' : `Het juiste antwoord is ${esc(item.name)}.`}</p><button class="btn primary practice-next" onclick="nextPracticeQuestion()">${practiceCardIndex + 1 === practiceDeck.length ? 'Bekijk ronde' : 'Volgende vraag'}</button>`;
+  const feedback = isCorrect
+    ? xpSaved ? `Goed gedaan! +${XP_PER_CORRECT_ANSWER} XP` : 'Goed gedaan, maar XP kon niet lokaal worden opgeslagen.'
+    : `Het juiste antwoord is ${esc(item.name)}.`;
+  response.innerHTML = `<p class="practice-feedback">${feedback}</p><button class="btn primary practice-next" onclick="nextPracticeQuestion()">${practiceCardIndex + 1 === practiceDeck.length ? 'Bekijk ronde' : 'Volgende vraag'}</button>`;
   updateUI();
 }
 
@@ -519,12 +456,14 @@ function retryPracticeWrong() {
 }
 
 function recordLearningAnswer(item, isCorrect) {
+  let xpSaved = true;
   learning[item.id] ??= { seen: 0, correct: 0, incorrect: 0, last_seen: null, updated_at: null };
   const progress = learning[item.id];
   progress.seen++;
   progress.last_seen = progress.updated_at = new Date().toISOString();
   if (isCorrect) {
     progress.correct++;
+    if (gameMode === 'practice') xpSaved = awardExperience(XP_PER_CORRECT_ANSWER);
     streak++;
     bestStreak = Math.max(bestStreak, streak);
   } else {
@@ -532,7 +471,10 @@ function recordLearningAnswer(item, isCorrect) {
     streak = 0;
   }
   saveProgress();
+  updateProgressionUI();
+  if (!xpSaved) document.getElementById('unlockHint').textContent = 'XP kon niet lokaal worden opgeslagen. Controleer de browseropslag.';
   scheduleSync();
+  return xpSaved;
 }
 
 function renderCard() {
@@ -559,7 +501,9 @@ function renderCard() {
     if (Math.abs(distance) > 45) changePhoto(distance < 0 ? 1 : -1);
   }, { passive: true });
   selectPhotos(item).then(selectedPhotos => {
-    if (request !== photoRequest || item !== deck[cardIndex]) return;
+    if (request !== photoRequest || item !== deck[cardIndex]) {
+      return;
+    }
     photos = selectedPhotos;
     showPhoto(item);
   }).catch(error => {
@@ -577,7 +521,7 @@ function showPhotoError(error, item) {
   image.classList.remove('ready');
   image.removeAttribute('src');
   loader.style.display = '';
-  const requirement = item?.photoGroups ? "Alle drie de benodigde foto's" : "Minimaal 2 foto's";
+  const requirement = "Minimaal 3 goedgekeurde foto's";
   loader.textContent = `${requirement} konden niet worden geladen: ${reason}`;
   document.getElementById('photoCounter').textContent = '0 / 0';
   document.getElementById('photoAttribution').textContent = 'Foto niet beschikbaar';
@@ -608,7 +552,7 @@ function showPhoto(item = deck[cardIndex]) {
   const nextButton = document.getElementById('nextPhoto');
 
   image.classList.remove('ready');
-  image.alt = `Foto van ${item?.name || 'een soort'}${photo.groupLabel ? `: ${photo.groupLabel}` : ''}`;
+  image.alt = `Foto van ${item?.name || 'een soort'}`;
   loader.style.display = '';
   loader.innerHTML = '<div class="spinner"></div>Foto laden…';
   image.onload = () => {
@@ -618,13 +562,12 @@ function showPhoto(item = deck[cardIndex]) {
   image.onerror = () => {
     loader.textContent = 'Foto kon niet worden geladen.';
   };
-  image.src = photo.url || imageURL(photo.file);
+  image.src = photo.url;
 
   document.getElementById('photoCounter').textContent = `${photoIndex + 1} / ${photos.length}`;
   const traits = getPhotoTraits(photo).map(trait => photoTraitLabels[trait]).filter(Boolean);
   const variant = traits.length ? ` · ${traits.join(', ')}` : '';
-  const groupLabel = photo.groupLabel ? `${photo.groupLabel} · ` : '';
-  document.getElementById('photoAttribution').textContent = `${groupLabel}${photo.creator} · ${photo.license}${variant}`;
+  document.getElementById('photoAttribution').textContent = `${photo.creator} · ${photo.license}${variant}`;
   document.getElementById('photoSource').href = photo.source || sourceURL(photo.file);
   previousButton.disabled = photos.length < 2;
   nextButton.disabled = photos.length < 2;
@@ -698,31 +641,48 @@ function setMode(nextMode) {
   restart();
 }
 
-function setGameMode(nextMode) {
-  gameMode = nextMode;
-  const practice = nextMode === 'practice';
-  flashcardsTab.classList.toggle('active', !practice);
-  practiceTab.classList.toggle('active', practice);
-  flashcardsTab.setAttribute('aria-pressed', String(!practice));
-  practiceTab.setAttribute('aria-pressed', String(practice));
-  flashcardSettings.hidden = practice;
-  practiceSettings.hidden = !practice;
-  document.getElementById('progressPanel').hidden = practice;
-  activeSetName.textContent = practice ? practiceCategories[practiceCategoryId].name : speciesSets.find(set => set.id === speciesSetId).name;
-  if (practice) startPractice();
-  else restart();
+function showHome() {
+  gameMode = null;
+  photoRequest++;
+  photos = [];
+  startScreen.hidden = false;
+  gameLayout.hidden = true;
+  homeButton.hidden = true;
+  activeSetName.parentElement.hidden = true;
+  headerXpPill.hidden = true;
+  headerStreakPill.hidden = true;
+  document.querySelector('.progress').hidden = true;
 }
 
-function setPracticeCategory(categoryId) {
-  if (!practiceCategories[categoryId]) return;
-  practiceCategoryId = categoryId;
-  document.querySelectorAll('.category-tab').forEach(button => {
-    const active = button.dataset.categoryId === categoryId;
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', String(active));
-  });
-  activeSetName.textContent = practiceCategories[categoryId].name;
-  if (gameMode === 'practice') startPractice();
+function openMode(nextMode) {
+  if (!['flashcards', 'game'].includes(nextMode)) return;
+  gameMode = nextMode === 'game' ? 'practice' : 'flashcards';
+  if (gameMode === 'practice') {
+    const activeIndex = speciesSets.findIndex(set => set.id === speciesSetId);
+    if (progression.xp < setUnlockThreshold(activeIndex)) {
+      speciesSetId = speciesSets[0].id;
+      species = speciesSets[0].species;
+    }
+  }
+  startScreen.hidden = true;
+  gameLayout.hidden = false;
+  homeButton.hidden = false;
+  activeSetName.parentElement.hidden = false;
+  headerXpPill.hidden = gameMode !== 'practice';
+  headerStreakPill.hidden = gameMode !== 'practice';
+  document.querySelector('.progress').hidden = false;
+  flashcardSettings.hidden = gameMode === 'practice';
+  practiceSettings.hidden = gameMode !== 'practice';
+  progressionPanel.hidden = gameMode !== 'practice';
+  document.getElementById('progressPanel').hidden = gameMode === 'practice';
+  modeSettingsTitle.textContent = gameMode === 'practice' ? 'Gamemodus' : 'Flashcardmodus';
+  activeSetName.textContent = speciesSets.find(set => set.id === speciesSetId).name;
+  updateSetAvailability();
+  if (gameMode === 'practice') {
+    startPractice();
+  } else {
+    restart();
+  }
 }
 
 function setOptionCount(count) {
@@ -738,7 +698,8 @@ function setOptionCount(count) {
 
 function setSpeciesSet(nextSetId) {
   const nextSet = speciesSets.find(set => set.id === nextSetId);
-  if (!nextSet) return;
+  const setIndex = speciesSets.indexOf(nextSet);
+  if (!nextSet || (gameMode === 'practice' && progression.xp < setUnlockThreshold(setIndex))) return;
   speciesSetId = nextSetId;
   species = nextSet.species;
   setTabs.forEach(tab => {
@@ -750,6 +711,7 @@ function setSpeciesSet(nextSetId) {
   mode = 'all';
   allTab.classList.add('active');
   hardTab.classList.remove('active');
+  updateSetAvailability();
   restart();
 }
 
@@ -758,12 +720,14 @@ function restart() {
     startPractice();
     return;
   }
-  deck = buildDeck();
+  photoRequest++;
+  photos = [];
   cardIndex = 0;
   round = {};
   streak = 0;
   bestStreak = 0;
   renderGrid();
+  deck = buildDeck();
   renderCard();
 }
 
@@ -795,14 +759,14 @@ Object.assign(window, {
   backdropClose,
   closeAccount,
   changePhoto,
+  openMode,
   openAccount,
   rate,
   reveal,
   restart,
   saveConfig,
+  showHome,
   setMode,
-  setGameMode,
-  setPracticeCategory,
   setOptionCount,
   answerPractice,
   nextPracticeQuestion,
@@ -816,5 +780,6 @@ Object.assign(window, {
 });
 
 updateAccountUI();
+updateProgressionUI();
 renderGrid();
-restart();
+showHome();

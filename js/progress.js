@@ -1,4 +1,5 @@
 export const LOCAL_KEY = 'soortenleren-v03-progress';
+const PROGRESSION_KEY = 'soortenleren-gameplay-v1';
 
 export function storageGet(key) {
   try {
@@ -34,9 +35,20 @@ export function loadJSON(key, fallback) {
 }
 
 export let learning = loadJSON(LOCAL_KEY, {});
+export let progression = loadJSON(PROGRESSION_KEY, { xp: 0 });
+
+if (!Number.isSafeInteger(progression.xp) || progression.xp < 0) progression = { xp: 0 };
 
 export function saveProgress() {
   storageSet(LOCAL_KEY, JSON.stringify(learning));
+}
+
+export function awardExperience(amount) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) return false;
+  const updated = { ...progression, xp: progression.xp + amount };
+  if (!storageSet(PROGRESSION_KEY, JSON.stringify(updated))) return false;
+  progression = updated;
+  return true;
 }
 
 export function difficulty(species) {
