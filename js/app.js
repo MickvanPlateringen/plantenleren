@@ -182,7 +182,7 @@ let approvedPhotoCatalogPromise;
 
 async function loadApprovedPhotoCatalog() {
   if (!approvedPhotoCatalogPromise) {
-    approvedPhotoCatalogPromise = fetch(new URL('../data/approved-photos.json', import.meta.url), { cache: 'no-store' })
+    approvedPhotoCatalogPromise = fetch(new URL('../data/approved-photos.json', import.meta.url))
       .then(response => {
         if (!response.ok) throw new Error(`De gecontroleerde fotocatalogus kon niet worden geladen (HTTP ${response.status}).`);
         return response.json();
@@ -234,7 +234,7 @@ async function fetchCommonsPhotos(item, fromCategory = false, searchTerm = item.
     generator: fromCategory ? 'categorymembers' : 'search',
     prop: 'imageinfo',
     iiprop: 'url|mime|extmetadata',
-    iiurlwidth: '1400',
+    iiurlwidth: '900',
     format: 'json',
     origin: '*'
   });
@@ -302,6 +302,26 @@ async function selectPhotos(item) {
     remaining.splice(remaining.indexOf(choice), 1);
   }
   return selected;
+}
+
+function preloadPhotos(photoList) {
+  photoList.slice(0, 3).forEach(photo => {
+    if (!photo?.url) return;
+    const image = new Image();
+    image.decoding = 'async';
+    image.loading = 'eager';
+    image.src = photo.url;
+  });
+}
+
+function prefetchNextPhotos() {
+  const nextItem = gameMode === 'practice'
+    ? practiceDeck[practiceCardIndex + 1]
+    : deck[cardIndex + 1];
+  if (!nextItem) return;
+  selectPhotos(nextItem)
+    .then(preloadPhotos)
+    .catch(error => console.warn(`Voorladen van foto voor ${nextItem.name} mislukt.`, error));
 }
 
 function setUnlockThreshold(index) {
@@ -493,6 +513,8 @@ function renderPracticeCard() {
     }
     photos = selectedPhotos;
     showPhoto(item);
+    preloadPhotos(selectedPhotos);
+    prefetchNextPhotos();
   }).catch(error => {
     if (request !== photoRequest || item !== practiceDeck[practiceCardIndex]) return;
     console.error(`Foto's laden mislukt voor ${item.name}.`, error);
@@ -606,6 +628,8 @@ function renderCard() {
     }
     photos = selectedPhotos;
     showPhoto(item);
+    preloadPhotos(selectedPhotos);
+    prefetchNextPhotos();
   }).catch(error => {
     if (request !== photoRequest || item !== deck[cardIndex]) return;
     console.error(`Foto's laden mislukt voor ${item.name}.`, error);
